@@ -1,0 +1,56 @@
+/* ── Agenda slide background ─────────────────────────────────────── */
+.reveal .slides section.agenda-slide {
+  position: relative; width: 1600px; height: 900px;
+  padding: 0; overflow: hidden;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(125,157,156,0.13), transparent 26%),
+    radial-gradient(circle at 15% 85%, rgba(201,162,126,0.13), transparent 25%),
+    var(--bg);
+}
+
+/* ── Header ──────────────────────────────────────────────────────── */
+.ag-header    { position:absolute; top:56px; right:80px; }
+.ag-eyebrow   { display:block; font-size:16px; letter-spacing:.08em; color:rgba(107,98,91,0.62); text-transform:uppercase; margin-bottom:10px; }
+.ag-title-main { margin:0; font-size:52px; font-weight:800; color:var(--text); letter-spacing:-0.025em; line-height:1; }
+
+/* ── Column divider ──────────────────────────────────────────────── */
+.ag-divider {
+  position: absolute; top:140px; bottom:52px; left:50%; width:1px;
+  background: linear-gradient(180deg, transparent 0%, rgba(216,202,189,0.6) 15%, rgba(216,202,189,0.6) 85%, transparent 100%);
+  transform: translateX(-50%);
+}
+
+/* ── 2 × 3 grid ──────────────────────────────────────────────────── */
+.ag-grid {
+  position:absolute; top:148px; right:68px; left:68px; bottom:52px;
+  display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr);
+  gap:18px; direction:rtl;
+}
+
+/* ── Agenda card ─────────────────────────────────────────────────── */
+.ag-item {
+  display:flex; align-items:flex-start; gap:18px; padding:22px 24px;
+  border-radius:18px; border:1px solid rgba(216,202,189,0.85);
+  background:linear-gradient(135deg, rgba(250,246,240,0.72), rgba(241,232,222,0.58));
+  box-shadow: 0 8px 28px rgba(70,63,58,0.07), inset 0 0 0 1px rgba(255,255,255,0.38);
+  backdrop-filter:blur(8px); position:relative; overflow:hidden;
+  border-right:3px solid var(--secondary);
+}
+.ag-item[data-col="l"] { border-right-color: var(--primary); }
+.ag-item::before {
+  content:''; position:absolute; top:0; left:16%; right:16%; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(216,202,189,0.7), transparent);
+}
+
+/* ── Number badge ────────────────────────────────────────────────── */
+.ag-num {
+  font-size:34px; font-weight:800; line-height:1;
+  color:var(--secondary); font-family:Vazirmatn,Tahoma,Arial;
+  flex-shrink:0; padding-top:2px; letter-spacing:-0.02em;
+}
+.ag-item[data-col="l"] .ag-num { color:var(--primary); }
+
+/* ── Text body ───────────────────────────────────────────────────── */
+.ag-body       { flex:1; min-width:0; }
+.ag-item-title { font-size:23px; font-weight:750; color:var(--text); letter-spacing:-0.02em; line-height:1.2; margin-bottom:7px; }
+.ag-item-sub   { font-size:15px; line-height:1.45; color:var(--muted); font-weight:430; }

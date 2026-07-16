@@ -1,0 +1,159 @@
+/* ══════════════════════════════════════════════════════════════════
+   shared.css — palette, globals, cinematic overlay, HUD
+   All slide-specific styles live in slides/XX-name/style.css
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── CSS variables (warm academic palette) ───────────────────────── */
+:root {
+  --bg:        #FAF6F0;
+  --grid:      #E8DDD2;
+  --text:      #463F3A;
+  --muted:     #6B625B;
+  --edge:      #D8CABD;
+  --primary:   #7D9D9C;
+  --secondary: #C9A27E;
+  --accent:    #B7A99A;
+  --paper:     #FAF6F0;
+}
+
+html, body { margin: 0; background: var(--bg); }
+
+.reveal {
+  font-family: Vazirmatn, IRANSansX, 'Segoe UI', Tahoma, Arial, sans-serif;
+  color: var(--text);
+}
+.reveal .slides { text-align: initial; }
+
+/* ── Base slide canvas ───────────────────────────────────────────── */
+.slide-canvas {
+  position: relative;
+  width: 1600px;
+  height: 900px;
+  overflow: hidden;
+}
+
+/* ── Shared background layers ────────────────────────────────────── */
+.soft-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.52;
+  background-image:
+    linear-gradient(to right, rgba(232,221,210,0.65) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232,221,210,0.65) 1px, transparent 1px);
+  background-size: 68px 68px;
+  mask-image: radial-gradient(circle at 72% 50%, black 0%, transparent 65%);
+}
+
+.warm-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(8px);
+  pointer-events: none;
+}
+.orb-one { width:520px; height:520px; right: 80px; bottom: 30px; background:rgba(201,162,126,0.10); }
+.orb-two { width:360px; height:360px; left:-120px; top:  80px; background:rgba(125,157,156,0.10); }
+.orb-three { width:480px; height:480px; left:-80px; top: 120px; background:rgba(125,157,156,0.09); }
+
+/* ── Reveal section overrides ────────────────────────────────────── */
+.reveal .slides > section {
+  display: none !important; opacity: 0 !important;
+  visibility: hidden !important; pointer-events: none !important;
+}
+.reveal .slides > section.present {
+  display: block !important; opacity: 1 !important;
+  visibility: visible !important; pointer-events: auto !important;
+}
+.reveal .slides section.mission-slide.present { outline: none !important; }
+/* z-index layout for mission slide layers */
+.mission-slide .mission-header      { z-index: 50; }
+.mission-slide .mission-title-block { z-index: 40; }
+.mission-slide .mission-map         { z-index: 10; }
+.mission-slide .mission-steps       { z-index: 60; }
+/* Debug red outline removed */
+
+/* ── GSAP will-change hints ──────────────────────────────────────── */
+.title-anim, .agenda-anim { will-change: transform, opacity; }
+
+/* ── Cinematic full-screen canvas ────────────────────────────────── */
+#cinematic-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* ── POV HUD ─────────────────────────────────────────────────────── */
+#pov-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0;
+}
+.hud-corner { position: absolute; width:28px; height:28px; border-color:var(--primary); border-style:solid; opacity:.7; }
+.hud-corner.tl { top:22px; left:22px;   border-width:2px 0 0 2px; }
+.hud-corner.tr { top:22px; right:22px;  border-width:2px 2px 0 0; }
+.hud-corner.bl { bottom:22px; left:22px; border-width:0 0 2px 2px; }
+.hud-corner.br { bottom:22px; right:22px; border-width:0 2px 2px 0; }
+.hud-top-label {
+  position:absolute; top:26px; left:50%; transform:translateX(-50%);
+  font-size:10px; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--primary); opacity:.65; font-family:Vazirmatn,monospace;
+}
+.hud-bottom-right {
+  position:absolute; bottom:28px; right:70px; text-align:right;
+  font-size:10px; line-height:1.9; letter-spacing:.12em;
+  color:var(--primary); opacity:.6; font-family:Vazirmatn,monospace; text-transform:uppercase;
+}
+
+/* ── POV mode: Reveal slide backgrounds go transparent ───────────── */
+html.pov-mode, html.pov-mode body { background: transparent !important; }
+html.pov-mode .reveal, html.pov-mode .reveal .slides { background: transparent !important; }
+html.pov-mode .reveal .slides > section.present { background: transparent !important; }
+html.pov-mode .reveal .slides > section.present .slide-canvas {
+  background: rgba(245,237,228,0.18) !important;
+  backdrop-filter: blur(3px) !important;
+}
+html.pov-mode .warm-orb   { opacity: 0.25 !important; }
+html.pov-mode .soft-grid  { opacity: 0.12 !important; }
+
+/* ── POV nav hint ────────────────────────────────────────────────── */
+.pov-nav-hint {
+  position: absolute;
+  bottom: 58px; left: 88px;
+  font-size: 16px; color: var(--muted);
+  letter-spacing: 0.06em; opacity: 0;
+}
+.pov-nav-hint kbd {
+  display:inline-block; padding:2px 9px;
+  border:1px solid var(--edge); border-radius:5px;
+  font-size:13px; font-family:monospace;
+  color:var(--text); background:rgba(250,246,240,0.7); margin-left:6px;
+}
+
+/* ── Shared SVG loop text styles (used in both title & agenda loops) */
+.ts-loop-label {
+  font-family: Vazirmatn, Tahoma, Arial;
+  font-size: 13px; font-weight: 700;
+  fill: #463F3A; fill-opacity: 0.82;
+}
+.ts-loop-small {
+  font-family: Vazirmatn, Tahoma, Arial;
+  font-size: 10px; font-weight: 500;
+  fill: #C9A27E; fill-opacity: 0.65;
+}
+
+/* ── Shared arrow animations ─────────────────────────────────────── */
+@keyframes ts-march-down   { to { stroke-dashoffset: -16; } }
+@keyframes ts-march-return { to { stroke-dashoffset:  16; } }
+@keyframes ts-march-h      { to { stroke-dashoffset: -14; } }
+@keyframes ts-march-h-ret  { to { stroke-dashoffset:  14; } }
+
+.ts-arrow-dn    { animation: ts-march-down   1.1s linear infinite; }
+.ts-arrow-ret   { animation: ts-march-return 1.8s linear infinite; }
+.ts-arrow-h     { animation: ts-march-h      1.0s linear infinite; }
+.ts-arrow-ret-h { animation: ts-march-h-ret  1.8s linear infinite; }

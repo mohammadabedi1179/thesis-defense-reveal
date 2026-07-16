@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thesis Defense — Title Slide</title>
+  </head>
+
+  <body>
+    <div class="reveal">
+      <div class="slides">
+
+        <section class="title-slide" data-state="title-slide" data-transition="fade">
+
+          <div class="soft-grid"></div>
+          <div class="warm-orb orb-one"></div>
+          <div class="warm-orb orb-two"></div>
+
+          <img class="ut-logo title-anim" src="/images/logo.png" alt="University of Tehran Logo" />
+
+          <div class="top-meta title-anim">
+            <span>University of Tehran</span>
+            <span class="dot"></span>
+            <span>Faculty of Mechanical Engineering</span>
+          </div>
+
+          <div class="thesis-badge title-anim" dir="ltr">
+            M.Sc. Thesis Defense
+          </div>
+
+          <div class="title-block" dir="rtl">
+            <h1 class="fa-title title-anim">
+              ناوبری خودران اسکوتر چهار چرخ محرک
+              <br />
+              در محیط‌های دینامیکی بر پایه یادگیری تقویتی
+            </h1>
+
+            <p class="en-title title-anim" dir="ltr">
+              Safe Deep Reinforcement Learning for Autonomous Navigation of an Electric Scooter
+            </p>
+          </div>
+
+          <div class="author-block title-anim" dir="rtl">
+            <div class="author-name">محمد مهدی عابدی</div>
+            <div class="advisor-line">
+              استادان راهنما: دکتر مسعود شریعت پناهی، دکتر محمدرضا حائری یزدی
+            </div>
+            <div class="dept-line">
+              گروه طراحی کاربردی · پردیس دانشکده‌های فنی · دانشگاه تهران
+            </div>
+          </div>
+
+          <svg class="mission-path" viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <path
+              id="mission-path-line"
+              d="M 760 770 C 875 685, 995 640, 1155 635 C 1260 632, 1340 600, 1430 530"
+            />
+            <circle id="target-ring" cx="1430" cy="530" r="18" />
+            <circle id="target-dot" cx="1430" cy="530" r="5" />
+          </svg>
+
+          <div class="robot-stage title-anim">
+            <div class="robot-viewport" id="scooter-viewport">
+              <div class="model-loading" id="model-loading">Loading scooter model...</div>
+            </div>
+          </div>
+
+          <div class="slide-index title-anim" dir="ltr">
+            01 / Mission Start
+          </div>
+
+        </section>
+        <section class="mission-slide" data-state="mission-slide" data-transition="fade">
+          <div class="debug-slide-label">SLIDE 2 ACTIVE</div>
+
+          <div class="soft-grid mission-grid"></div>
+
+          <div class="mission-header title-anim">
+            <span>02 / Research Mission</span>
+          </div>
+
+          <div class="mission-title-block">
+            <p class="mission-kicker mission-anim">Navigation problem definition</p>
+
+            <h2 class="mission-title mission-anim">
+              From perception to safe goal-reaching behavior
+            </h2>
+
+            <p class="mission-description mission-anim">
+              The scooter must perceive the surrounding environment, estimate obstacles and goal direction,
+              select safe actions, and reach the target while avoiding collision in dynamic scenarios.
+            </p>
+          </div>
+
+          <svg class="mission-map" viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <path
+              id="second-route"
+              d="M 155 690 C 340 560, 510 610, 655 480 C 790 360, 965 370, 1115 455 C 1255 535, 1355 455, 1450 315"
+            />
+
+            <circle class="route-node" id="node-1" cx="155" cy="690" r="13" />
+            <circle class="route-node" id="node-2" cx="655" cy="480" r="13" />
+            <circle class="route-node" id="node-3" cx="1115" cy="455" r="13" />
+            <circle class="route-target" id="node-4" cx="1450" cy="315" r="19" />
+            <circle class="route-target-dot" id="node-4-dot" cx="1450" cy="315" r="6" />
+          </svg>
+
+          <div class="mission-steps">
+
+            <div class="mission-card mission-anim" id="mission-card-1">
+              <div class="card-number">01</div>
+              <h3>Perception</h3>
+              <p>Stereo vision, depth estimation, ultrasonic sensing, and goal detection.</p>
+            </div>
+
+            <div class="mission-card mission-anim" id="mission-card-2">
+              <div class="card-number">02</div>
+              <h3>Decision</h3>
+              <p>LSTM-SAC policy for action selection in partially observable scenes.</p>
+            </div>
+
+            <div class="mission-card mission-anim" id="mission-card-3">
+              <div class="card-number">03</div>
+              <h3>Safety Shield</h3>
+              <p>Rule-based intervention layer to prevent unsafe commands near obstacles.</p>
+            </div>
+
+            <div class="mission-card mission-anim" id="mission-card-4">
+              <div class="card-number">04</div>
+              <h3>Goal Reaching</h3>
+              <p>Evaluation of success rate, collision reduction, smoothness, and sim-to-real readiness.</p>
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

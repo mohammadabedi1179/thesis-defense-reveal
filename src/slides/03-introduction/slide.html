@@ -1,0 +1,265 @@
+<div class="slide-canvas intro-canvas">
+
+  <div class="soft-grid intro-grid"></div>
+  <div class="warm-orb orb-one"></div>
+  <div class="warm-orb orb-two"></div>
+
+  <!-- ── Header ── -->
+  <div class="intro-header intro-anim" dir="rtl">
+    <span class="intro-eyebrow">۰۳ / مقدمه و بیان مسئله</span>
+    <h2 class="intro-title">ناوبری خودران در محیط‌های دینامیکی</h2>
+    <p class="intro-sub" dir="rtl">
+      اسکوتر برقی باید در محیط داخلی بدون GPS، میان عابران متحرک، مسیر ایمن و کارآمدی به هدف بیابد.
+    </p>
+  </div>
+
+  <!-- ── Main scenario diagram ── -->
+  <div class="intro-scene intro-anim">
+    <svg class="intro-svg" viewBox="0 0 1464 668" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr-amber" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+          <path d="M0,1 L6,3.5 L0,6 Z" fill="#C9A27E" opacity="0.75"/>
+        </marker>
+        <marker id="arr-ped" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+          <path d="M0,0.5 L5,3 L0,5.5 Z" fill="#B7A99A" opacity="0.8"/>
+        </marker>
+
+        <style>
+          /* ── Pedestrian walk animations ── */
+          .ped1-g { animation: ped1 4.0s ease-in-out infinite; }
+          @keyframes ped1 { 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(210px,20px); } }
+
+          .ped2-g { animation: ped2 3.5s ease-in-out infinite 0.8s; }
+          @keyframes ped2 { 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-20px,140px); } }
+
+          .ped3-g { animation: ped3 5.0s ease-in-out infinite 1.5s; }
+          @keyframes ped3 { 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(-180px,0px); } }
+
+          .ped4-g { animation: ped4 3.8s ease-in-out infinite 0.4s; }
+          @keyframes ped4 { 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(60px,-120px); } }
+
+          .ped5-g { animation: ped5 4.5s ease-in-out infinite 2.0s; }
+          @keyframes ped5 { 0%,100%{ transform:translate(0,0); } 50%{ transform:translate(150px,50px); } }
+
+          /* ── Goal pulsing ring ── */
+          .goal-ring {
+            transform-box: fill-box; transform-origin: center;
+            animation: goal-pulse 2.2s ease-in-out infinite;
+          }
+          @keyframes goal-pulse {
+            0%,100%{ transform:scale(1);   opacity:0.55; }
+            50%    { transform:scale(1.75); opacity:0.12; }
+          }
+
+          /* ── Robot steady glow ── */
+          .robot-glow { animation: robot-glow 3s ease-in-out infinite; }
+          @keyframes robot-glow {
+            0%,100%{ opacity:0.35; } 50%{ opacity:0.65; }
+          }
+
+          /* ── Ultrasonic rings ── */
+          .ultra-ring { animation: ultra 2s ease-out infinite; }
+          @keyframes ultra {
+            0%  { r:0;  opacity:0.6; }
+            100%{ r:55; opacity:0;   }
+          }
+        </style>
+      </defs>
+
+      <!-- ── Floor ── -->
+      <rect x="4" y="4" width="1456" height="660" rx="18"
+            fill="rgba(250,246,240,0.58)" stroke="rgba(216,202,189,0.65)" stroke-width="1.5"/>
+
+      <!-- Grid -->
+      <g stroke="rgba(216,202,189,0.28)" stroke-width="0.8">
+        <line x1="80"   y1="4"   x2="80"   y2="664"/>
+        <line x1="160"  y1="4"   x2="160"  y2="664"/>
+        <line x1="240"  y1="4"   x2="240"  y2="664"/>
+        <line x1="320"  y1="4"   x2="320"  y2="664"/>
+        <line x1="400"  y1="4"   x2="400"  y2="664"/>
+        <line x1="480"  y1="4"   x2="480"  y2="664"/>
+        <line x1="560"  y1="4"   x2="560"  y2="664"/>
+        <line x1="640"  y1="4"   x2="640"  y2="664"/>
+        <line x1="720"  y1="4"   x2="720"  y2="664"/>
+        <line x1="800"  y1="4"   x2="800"  y2="664"/>
+        <line x1="880"  y1="4"   x2="880"  y2="664"/>
+        <line x1="960"  y1="4"   x2="960"  y2="664"/>
+        <line x1="1040" y1="4"   x2="1040" y2="664"/>
+        <line x1="1120" y1="4"   x2="1120" y2="664"/>
+        <line x1="1200" y1="4"   x2="1200" y2="664"/>
+        <line x1="1280" y1="4"   x2="1280" y2="664"/>
+        <line x1="1360" y1="4"   x2="1360" y2="664"/>
+        <line x1="80"  y1="80"  x2="1456" y2="80"/>
+        <line x1="80"  y1="160" x2="1456" y2="160"/>
+        <line x1="80"  y1="240" x2="1456" y2="240"/>
+        <line x1="80"  y1="320" x2="1456" y2="320"/>
+        <line x1="80"  y1="400" x2="1456" y2="400"/>
+        <line x1="80"  y1="480" x2="1456" y2="480"/>
+        <line x1="80"  y1="560" x2="1456" y2="560"/>
+        <line x1="80"  y1="620" x2="1456" y2="620"/>
+      </g>
+
+      <!-- ── Navigation path (GSAP draws this via strokeDashoffset) ── -->
+      <path class="nav-path"
+            d="M 125 598 C 200 480, 380 280, 650 180 C 880 100, 1100 75, 1355 58"
+            fill="none" stroke="#C9A27E" stroke-width="3"
+            stroke-dasharray="10 7" opacity="0.7"
+            marker-end="url(#arr-amber)"/>
+
+      <!-- Uncertainty envelope around path (faint) -->
+      <path d="M 125 598 C 200 480, 380 280, 650 180 C 880 100, 1100 75, 1355 58"
+            fill="none" stroke="#C9A27E" stroke-width="28" opacity="0.04"/>
+
+      <!-- ── ROBOT (scooter, top-down) ── -->
+      <g transform="translate(80, 568)">
+        <!-- Sensor glow -->
+        <circle class="ultra-ring" cx="47" cy="25" r="0" fill="none"
+                stroke="#7D9D9C" stroke-width="1.2" opacity="0.6"/>
+        <circle class="ultra-ring" cx="47" cy="25" r="0" fill="none"
+                stroke="#7D9D9C" stroke-width="1.2" opacity="0.6"
+                style="animation-delay:0.8s"/>
+        <!-- Outer glow -->
+        <rect class="robot-glow" x="-6" y="5" width="106" height="40" rx="14"
+              fill="#7D9D9C" opacity="0.35"/>
+        <!-- Body -->
+        <rect x="4" y="10" width="86" height="30" rx="8" fill="#7D9D9C" opacity="0.88"/>
+        <!-- Wheels -->
+        <ellipse cx="18"  cy="10" rx="10" ry="5" fill="#463F3A" opacity="0.75"/>
+        <ellipse cx="76"  cy="10" rx="10" ry="5" fill="#463F3A" opacity="0.75"/>
+        <ellipse cx="18"  cy="40" rx="10" ry="5" fill="#463F3A" opacity="0.75"/>
+        <ellipse cx="76"  cy="40" rx="10" ry="5" fill="#463F3A" opacity="0.75"/>
+        <!-- Heading indicator -->
+        <polygon points="90,25 106,18 106,32" fill="#7D9D9C" opacity="0.7"/>
+        <!-- Label -->
+        <text x="47" y="60" text-anchor="middle"
+              font-family="Vazirmatn,Tahoma,Arial" font-size="13" fill="#7D9D9C" opacity="0.8">اسکوتر</text>
+      </g>
+
+      <!-- ── GOAL ── -->
+      <g transform="translate(1355, 58)">
+        <circle class="goal-ring" cx="0" cy="0" r="32"
+                fill="none" stroke="#C9A27E" stroke-width="1.5" opacity="0.55"/>
+        <circle cx="0" cy="0" r="20"
+                fill="rgba(201,162,126,0.18)" stroke="#C9A27E" stroke-width="2" opacity="0.85"/>
+        <circle cx="0" cy="0" r="9" fill="#C9A27E" opacity="0.92"/>
+        <!-- Goal label -->
+        <text x="0" y="46" text-anchor="middle"
+              font-family="Vazirmatn,Tahoma,Arial" font-size="13" fill="#C9A27E" opacity="0.8">هدف</text>
+      </g>
+
+      <!-- ── PEDESTRIANS ── -->
+
+      <!-- P1: crosses from left, moving right -->
+      <g class="ped1-g" transform="translate(240, 135)">
+        <ellipse cx="0" cy="-8"  rx="13" ry="8"  fill="rgba(107,98,91,0.2)" stroke="#B7A99A" stroke-width="1.4"/>
+        <ellipse cx="0" cy="10" rx="8"  ry="14" fill="rgba(107,98,91,0.15)" stroke="#B7A99A" stroke-width="1.2"/>
+        <line x1="14" y1="2" x2="38" y2="2" stroke="#B7A99A" stroke-width="1.5" marker-end="url(#arr-ped)"/>
+        <circle cx="-20" cy="0" r="5" fill="rgba(183,169,154,0.18)"/>
+        <circle cx="-36" cy="-1" r="3" fill="rgba(183,169,154,0.1)"/>
+      </g>
+
+      <!-- P2: moving downward, crosses path -->
+      <g class="ped2-g" transform="translate(560, 210)">
+        <ellipse cx="0" cy="-8"  rx="13" ry="8"  fill="rgba(107,98,91,0.2)" stroke="#B7A99A" stroke-width="1.4"/>
+        <ellipse cx="0" cy="10" rx="8"  ry="14" fill="rgba(107,98,91,0.15)" stroke="#B7A99A" stroke-width="1.2"/>
+        <line x1="0" y1="24" x2="0" y2="48" stroke="#B7A99A" stroke-width="1.5" marker-end="url(#arr-ped)"/>
+        <circle cx="1" cy="-26" r="5" fill="rgba(183,169,154,0.18)"/>
+        <circle cx="1" cy="-42" r="3" fill="rgba(183,169,154,0.1)"/>
+      </g>
+
+      <!-- P3: moving left, crosses from right side -->
+      <g class="ped3-g" transform="translate(980, 320)">
+        <ellipse cx="0" cy="-8"  rx="13" ry="8"  fill="rgba(107,98,91,0.2)" stroke="#B7A99A" stroke-width="1.4"/>
+        <ellipse cx="0" cy="10" rx="8"  ry="14" fill="rgba(107,98,91,0.15)" stroke="#B7A99A" stroke-width="1.2"/>
+        <line x1="-14" y1="2" x2="-40" y2="2" stroke="#B7A99A" stroke-width="1.5" marker-end="url(#arr-ped)"/>
+        <circle cx="22" cy="1" r="5" fill="rgba(183,169,154,0.18)"/>
+        <circle cx="38" cy="2" r="3" fill="rgba(183,169,154,0.1)"/>
+      </g>
+
+      <!-- P4: diagonal movement -->
+      <g class="ped4-g" transform="translate(720, 480)">
+        <ellipse cx="0" cy="-8"  rx="13" ry="8"  fill="rgba(107,98,91,0.2)" stroke="#B7A99A" stroke-width="1.4"/>
+        <ellipse cx="0" cy="10" rx="8"  ry="14" fill="rgba(107,98,91,0.15)" stroke="#B7A99A" stroke-width="1.2"/>
+        <line x1="10" y1="-12" x2="28" y2="-32" stroke="#B7A99A" stroke-width="1.5" marker-end="url(#arr-ped)"/>
+        <circle cx="-14" cy="18" r="5" fill="rgba(183,169,154,0.18)"/>
+      </g>
+
+      <!-- P5: far side, horizontal -->
+      <g class="ped5-g" transform="translate(370, 430)">
+        <ellipse cx="0" cy="-8"  rx="13" ry="8"  fill="rgba(107,98,91,0.2)" stroke="#B7A99A" stroke-width="1.4"/>
+        <ellipse cx="0" cy="10" rx="8"  ry="14" fill="rgba(107,98,91,0.15)" stroke="#B7A99A" stroke-width="1.2"/>
+        <line x1="14" y1="2" x2="38" y2="2" stroke="#B7A99A" stroke-width="1.5" marker-end="url(#arr-ped)"/>
+        <circle cx="-20" cy="0" r="5" fill="rgba(183,169,154,0.18)"/>
+      </g>
+
+      <!-- ── Sensor range circles around robot (faint arcs) ── -->
+      <circle cx="127" cy="593" r="90"
+              fill="none" stroke="#7D9D9C" stroke-width="1" stroke-dasharray="4 6"
+              opacity="0.2"/>
+      <circle cx="127" cy="593" r="160"
+              fill="none" stroke="#7D9D9C" stroke-width="0.8" stroke-dasharray="3 8"
+              opacity="0.12"/>
+
+    </svg>
+  </div>
+
+  <!-- ── Challenge callout boxes (overlaid on diagram) ── -->
+
+  <!-- 1. Dynamic obstacles — upper-left of diagram -->
+  <div class="intro-callout ic-obstacles intro-anim" dir="rtl">
+    <svg class="ic-icon" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="10" cy="10" r="6" fill="none" stroke="#B7A99A" stroke-width="1.8"/>
+      <rect x="5" y="16" width="10" height="9" rx="3" fill="none" stroke="#B7A99A" stroke-width="1.5"/>
+      <circle cx="20" cy="8"  r="5" fill="none" stroke="#C9A27E" stroke-width="1.6"/>
+      <rect x="15" y="13" width="10" height="8" rx="3" fill="none" stroke="#C9A27E" stroke-width="1.4"/>
+      <line x1="22" y1="11" x2="28" y2="11" stroke="#C9A27E" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+    </svg>
+    <div class="ic-body">
+      <div class="ic-title">موانع دینامیک</div>
+      <div class="ic-sub">حضور ۲ تا ۱۵ عابر پیاده با مسیر غیرقابل پیش‌بینی</div>
+    </div>
+  </div>
+
+  <!-- 2. Real-time decision — upper-right -->
+  <div class="intro-callout ic-realtime intro-anim" dir="rtl">
+    <svg class="ic-icon" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="12" fill="none" stroke="#7D9D9C" stroke-width="1.8"/>
+      <line x1="14" y1="6" x2="14" y2="14" stroke="#7D9D9C" stroke-width="2" stroke-linecap="round"/>
+      <line x1="14" y1="14" x2="20" y2="18" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="14" cy="14" r="2.5" fill="#7D9D9C"/>
+    </svg>
+    <div class="ic-body">
+      <div class="ic-title">تصمیم‌گیری آنی</div>
+      <div class="ic-sub">بازبرنامه‌ریزی مسیر در هر ۱۰۰ میلی‌ثانیه</div>
+    </div>
+  </div>
+
+  <!-- 3. Safety — lower-left near robot -->
+  <div class="intro-callout ic-safety intro-anim" dir="rtl">
+    <svg class="ic-icon" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 3 L24 7 L24 15 C24 21 14 26 14 26 C14 26 4 21 4 15 L4 7 Z"
+            fill="none" stroke="#7D9D9C" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M9 14 L13 18 L20 11" stroke="#C9A27E" stroke-width="2.2"
+            fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="ic-body">
+      <div class="ic-title">الزامات ایمنی</div>
+      <div class="ic-sub">صفر برخورد همزمان با بیشینه کارایی مسیریابی</div>
+    </div>
+  </div>
+
+  <!-- 4. GPS-denied — lower-right -->
+  <div class="intro-callout ic-gps intro-anim" dir="rtl">
+    <svg class="ic-icon" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 3 C14 3, 22 10, 22 16 C22 21 14 26 14 26 C14 26 6 21 6 16 C6 10 14 3 14 3 Z"
+            fill="none" stroke="#B7A99A" stroke-width="1.8"/>
+      <circle cx="14" cy="15" r="3.5" fill="none" stroke="#B7A99A" stroke-width="1.5"/>
+      <line x1="4"  y1="4"  x2="24" y2="24" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="ic-body">
+      <div class="ic-title">محیط بدون GPS</div>
+      <div class="ic-sub">ناوبری صرفاً بر پایه داده‌های حسگری محلی</div>
+    </div>
+  </div>
+
+</div>

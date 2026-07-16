@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fa">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>دفاعیه پایان‌نامه — اسکوتر خودران</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+          this.beginPath();
+          this.moveTo(x+r,y); this.lineTo(x+w-r,y);
+          this.quadraticCurveTo(x+w,y,x+w,y+r); this.lineTo(x+w,y+h-r);
+          this.quadraticCurveTo(x+w,y+h,x+w-r,y+h); this.lineTo(x+r,y+h);
+          this.quadraticCurveTo(x,y+h,x,y+h-r); this.lineTo(x,y+r);
+          this.quadraticCurveTo(x,y,x+r,y); this.closePath();
+        };
+      }
+    </script>
+  </head>
+  <body>
+
+    <!-- Full-screen cinematic canvas (behind Reveal) -->
+    <canvas id="cinematic-canvas"></canvas>
+
+    <!-- POV HUD frame -->
+    <div id="pov-hud">
+      <div class="hud-corner tl"></div>
+      <div class="hud-corner tr"></div>
+      <div class="hud-corner bl"></div>
+      <div class="hud-corner br"></div>
+      <div class="hud-top-label">دوربین اسکوتر · پخش زنده</div>
+      <div class="hud-bottom-right">ناوبری خودران<br>سپر ایمنی فعال</div>
+    </div>
+
+    <!-- Reveal container — slides are injected by main.js -->
+    <div class="reveal">
+      <div class="slides" id="slides-container"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
