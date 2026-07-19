@@ -512,98 +512,270 @@ export function animate(slide) {
   const main = root.querySelector('#s15-main');
   const footer = root.querySelector('#s15-footer');
   const frame = root.querySelector('#s15-diagram-frame');
-  const cards = root.querySelectorAll('.s15-card');
+  const cards = [...root.querySelectorAll('.s15-card')];
+  const connector = root.querySelector('.s15-connector');
+
+  const CARD_GROUPS = [
+    ['camera', 'imu', 'encoders', 'ultrasonic'],
+    ['raspi', 'laptop'],
+    ['arduino', 'motorDrivers', 'wheelMotors'],
+  ];
+
+  // حذف لایه قبلی در صورت اجرای مجدد انیمیشن
+  root.querySelector('.s15-progress-click-layer')?.remove();
+
+  // وضعیت اسلاید از ابتدا تنظیم می‌شود
+  const state = {
+    step: 0,
+    cards,
+    connector,
+    frame,
+  };
+
+  root.__s15State = state;
 
   if (frame) {
-    frame.onload = () => setTimeout(() => injectDiagramCss(frame), 100);
+    frame.onload = () => {
+      setTimeout(() => injectDiagramCss(frame), 100);
+    };
+
     setTimeout(() => injectDiagramCss(frame), 700);
   }
 
-  // ── Cross-frame hover: each external card highlights its matching
-  // cluster of nodes/edges inside the embedded diagram, exactly like
-  // hovering a node inside the diagram itself does. Uses postMessage
-  // rather than direct contentWindow access — the direct-access approach
-  // silently no-ops if the iframe ends up on a different origin than the
-  // parent page, which is the most likely reason this didn't do anything. ──
-  const CARD_GROUPS = [
-    ['camera', 'imu', 'encoders', 'ultrasonic'],   // حسگری واقعی
-    ['raspi', 'laptop'],                            // پردازش و تصمیم‌گیری
-    ['arduino', 'motorDrivers', 'wheelMotors'],     // کنترل پایین‌دست
-  ];
+  function callDiagram(type, ids = []) {
+    if (!frame?.contentWindow) return;
 
-  function callDiagram(type, ids) {
-    if (!frame || !frame.contentWindow) return;
     try {
-      frame.contentWindow.postMessage({ type, ids }, '*');
+      frame.contentWindow.postMessage(
+        {
+          type,
+          ids,
+        },
+        '*'
+      );
     } catch {
-      // Iframe not ready yet — fail silently, rest of the slide is unaffected.
+      // iframe هنوز آماده نیست
     }
   }
 
-  cards.forEach((card, i) => {
-    const group = CARD_GROUPS[i];
-    if (!group) return;
+  // عملکرد hover بعد از ظاهر شدن بلوک‌ها
+  cards.forEach((card, index) => {
+    const group = CARD_GROUPS[index];
 
-    card.onmouseenter = () => callDiagram('diagram-activate-group', group);
-    card.onmouseleave = () => callDiagram('diagram-clear');
+    card.onmouseenter = () => {
+      if (group) {
+        callDiagram('diagram-activate-group', group);
+      }
+    };
+
+    card.onmouseleave = () => {
+      callDiagram('diagram-clear');
+    };
   });
 
-  // ── Click guard, installed once globally ────────────────────────────
-  // Whatever is advancing the deck on click — the custom document
-  // listener in main.js, or Reveal.js's own built-in touch/pointer
-  // navigation attached separately to the .reveal viewport — both only
-  // ever see the event during the BUBBLE phase (or once it reaches a
-  // descendant of document). A capture-phase listener on document itself
-  // runs before all of that, no matter which mechanism it turns out to
-  // be. Since stopping propagation here means the event never reaches
-  // the card element afterward, the highlight-trigger logic lives here
-  // too rather than in the card's own onclick (which would otherwise
-  // never fire).
-  if (!window.__s15ClickGuardInstalled) {
-    window.__s15ClickGuardInstalled = true;
+  function revealNextCard() {
+    if (state.step >= cards.length) {
+      return false;
+    }
 
-    document.addEventListener('click', (e) => {
-      const hitCard = e.target.closest?.('.s15-card');
-      const hitFrame = e.target.closest?.('.s15-frame-card');
-      if (!hitCard && !hitFrame) return;
+    const currentIndex = state.step;
+    const card = cards[currentIndex];
+    const group = CARD_GROUPS[currentIndex];
 
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    state.step += 1;
 
-      if (hitCard) {
-        const allCards = [...document.querySelectorAll('.s15-card')];
-        const idx = allCards.indexOf(hitCard);
-        const grp = CARD_GROUPS[idx];
-        const iframe = document.getElementById('s15-diagram-frame');
-        if (grp && iframe && iframe.contentWindow) {
-          try {
-            iframe.contentWindow.postMessage({ type: 'diagram-activate-group', ids: grp }, '*');
-          } catch {
-            // ignore
-          }
-        }
+    // خط اتصال همراه بلوک اول ظاهر می‌شود
+    if (currentIndex === 0 && connector) {
+      if (gsap) {
+        gsap.to(connector, {
+          autoAlpha: 1,
+          duration: 0.3,
+          ease: 'power2.out',
+        });
+      } else {
+        connector.style.opacity = '1';
+        connector.style.visibility = 'visible';
       }
-    }, true); // true = capture phase
+    }
+
+    // نمایش بلوک
+    if (gsap) {
+      gsap.to(card, {
+        autoAlpha: 1,
+        x: 0,
+        duration: 0.5,
+        ease: 'power3.out',
+        onStart: () => {
+          card.style.pointerEvents = 'auto';
+        },
+      });
+    } else {
+      card.style.opacity = '1';
+      card.style.visibility = 'visible';
+      card.style.transform = 'translateX(0)';
+      card.style.pointerEvents = 'auto';
+    }
+
+    // برجسته‌سازی بخش متناظر در نمودار
+    if (group) {
+      callDiagram('diagram-activate-group', group);
+
+      setTimeout(() => {
+        callDiagram('diagram-clear');
+      }, 700);
+    }
+
+    return true;
   }
 
-  if (!gsap) return;
+  root.__s15RevealNextCard = revealNextCard;
+
+  /*
+   * لایه شفاف کلیک
+   *
+   * دلیل استفاده از این لایه این است که کلیک داخل iframe
+   * به صفحه والد منتقل نمی‌شود.
+   */
+  const clickLayer = document.createElement('div');
+
+  clickLayer.className = 's15-progress-click-layer';
+
+  Object.assign(clickLayer.style, {
+    position: 'absolute',
+    inset: '0',
+    zIndex: '1000',
+    background: 'transparent',
+    cursor: 'pointer',
+    pointerEvents: 'auto',
+    touchAction: 'manipulation',
+  });
+
+  clickLayer.setAttribute(
+    'aria-label',
+    'نمایش مرحله بعدی اسلاید'
+  );
+
+  clickLayer.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (event.stopImmediatePropagation) {
+      event.stopImmediatePropagation();
+    }
+
+    revealNextCard();
+
+    /*
+     * بعد از نمایش بلوک سوم، لایه کلیک حذف می‌شود.
+     * بنابراین کلیک بعدی به سیستم اصلی ارائه می‌رسد
+     * و اسلاید عوض می‌شود.
+     */
+    if (state.step >= cards.length) {
+      clickLayer.style.pointerEvents = 'none';
+
+      setTimeout(() => {
+        clickLayer.remove();
+      }, 80);
+    }
+  });
+
+  root.appendChild(clickLayer);
+
+  /*
+   * حالت بدون GSAP
+   */
+  if (!gsap) {
+    cards.forEach((card) => {
+      card.style.opacity = '0';
+      card.style.visibility = 'hidden';
+      card.style.transform = 'translateX(-24px)';
+      card.style.pointerEvents = 'none';
+    });
+
+    if (connector) {
+      connector.style.opacity = '0';
+      connector.style.visibility = 'hidden';
+    }
+
+    return;
+  }
 
   gsap.killTweensOf(root.querySelectorAll('*'));
 
-  gsap.set(header, { opacity: 0, y: -14 });
-  gsap.set(main, { opacity: 0, y: 18, scale: .99 });
-  gsap.set(footer, { opacity: 0, y: 10 });
-  gsap.set(cards, { opacity: 0, x: -12 });
+  // عنوان و بخش اصلی در شروع انیمیشن
+  gsap.set(header, {
+    autoAlpha: 0,
+    y: -14,
+  });
 
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  gsap.set(main, {
+    autoAlpha: 0,
+    y: 18,
+    scale: 0.99,
+  });
 
-  tl.to(header, { opacity: 1, y: 0, duration: .48 }, .05);
-  tl.to(main, { opacity: 1, y: 0, scale: 1, duration: .55 }, .18);
-  tl.to(cards, { opacity: 1, x: 0, duration: .42, stagger: .08 }, .36);
-  tl.to(footer, { opacity: 1, y: 0, duration: .35 }, .62);
+  gsap.set(footer, {
+    autoAlpha: 0,
+    y: 10,
+  });
+
+  // هر سه بلوک سمت چپ ابتدا مخفی هستند
+  gsap.set(cards, {
+    autoAlpha: 0,
+    x: -24,
+    pointerEvents: 'none',
+  });
+
+  // خط اتصال نیز ابتدا مخفی است
+  if (connector) {
+    gsap.set(connector, {
+      autoAlpha: 0,
+    });
+  }
+
+  const timeline = gsap.timeline({
+    defaults: {
+      ease: 'power3.out',
+    },
+  });
+
+  timeline.to(
+    header,
+    {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.48,
+    },
+    0.05
+  );
+
+  timeline.to(
+    main,
+    {
+      autoAlpha: 1,
+      y: 0,
+      scale: 1,
+      duration: 0.55,
+    },
+    0.18
+  );
+
+  timeline.to(
+    footer,
+    {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.35,
+    },
+    0.5
+  );
 }
 
+/*
+ * سه کلیک اول توسط لایه شفاف مدیریت می‌شوند.
+ * پس از حذف لایه، false باعث می‌شود عملکرد عادی
+ * تغییر اسلاید اجرا شود.
+ */
 export function onClick() {
   return false;
 }

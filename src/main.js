@@ -3,7 +3,7 @@ import 'reveal.js/dist/reveal.css';
 import gsap from 'gsap';
 
 import './shared.css';
-import { preloadCinematicScene, playCinematic, playCinematic2, playCinematic3, playCinematic4, exitCinematic, hideMontageOverlays } from './scooter-scene.js';
+import { preloadCinematicScene, playCinematic, playCinematic2, playCinematic3, playCinematic4, playCinematic5, playCinematic6, exitCinematic, hideMontageOverlays } from './scooter-scene.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SLIDE REGISTRY — explicit imports, zero magic
@@ -25,7 +25,13 @@ import * as Slide13 from './slides/13-training-results/slide.js';
 import * as Slide14 from './slides/14-evaluation-comparison/slide.js';
 import * as Slide15 from './slides/15-practical-system-architecture/slide.js';
 import * as Slide16 from './slides/16-real-observation-pipeline/slide.js';
-
+import * as Slide17 from './slides/17-real-policy-command-execution/slide.js';
+import * as Slide18 from './slides/18-real-subsystem-validation/slide.js';
+import * as Slide19 from './slides/19-real-results-validation/slide.js';
+import * as Slide20 from './slides/20-limitations-lessons-learned/slide.js';
+import * as Slide21 from './slides/21-achievements-objectives-future-work/slide.js';
+import * as Slide22 from './slides/22-thank-you/slide.js';
+import * as Slide23 from './slides/23-questions/slide.js';
 
 import Config01 from './slides/01-title/config.json';
 import Config02 from './slides/02-agenda/config.json';
@@ -43,6 +49,14 @@ import Config13 from './slides/13-training-results/config.json';
 import Config14 from './slides/14-evaluation-comparison/config.json';
 import Config15 from './slides/15-practical-system-architecture/config.json';
 import Config16 from './slides/16-real-observation-pipeline/config.json';
+import Config17 from './slides/17-real-policy-command-execution/config.json';
+import Config18 from './slides/18-real-subsystem-validation/config.json';
+import Config19 from './slides/19-real-results-validation/config.json';
+import Config20 from './slides/20-limitations-lessons-learned/config.json';
+import Config21 from './slides/21-achievements-objectives-future-work/config.json';
+import Config22 from './slides/22-thank-you/config.json';
+import Config23 from './slides/23-questions/config.json';
+
 
 const SLIDES = [
   { config: Config01, ...Slide01 },
@@ -61,6 +75,15 @@ const SLIDES = [
   { config: Config14, ...Slide14 },
   { config: Config15, ...Slide15 },
   { config: Config16, ...Slide16 },
+  { config: Config17, ...Slide17 },
+  { config: Config18, ...Slide18 },
+  { config: Config19, ...Slide19 },
+  { config: Config20, ...Slide20 },
+  { config: Config21, ...Slide21 },
+  { config: Config22, ...Slide22 },
+  { config: Config23, ...Slide23 },
+
+
 
 ];
 
@@ -368,6 +391,72 @@ async function runCinematicTransition4() {
   });
 }
 
+async function runCinematicTransition5() {
+  if (blocked) return;
+
+  blocked  = true;
+  appState = STATES.PLAYING;
+
+  await startCinematicPreload();
+
+  const s11 = deck.getCurrentSlide();
+  await new Promise(res =>
+    gsap.to(s11, {
+      scale: 1.06, opacity: 0, duration: 0.55, ease: 'power2.in', onComplete: res,
+    })
+  );
+
+  await playCinematic5({
+    onPOVReady: () => {
+      deck.next();
+
+      gsap.set(s11, { opacity: 1, scale: 1, clearProps: 'transform' });
+
+      const s12 = deck.getCurrentSlide();
+      if (s12) {
+        gsap.set(s12, { opacity: 1, scale: 1, visibility: 'visible' });
+        moduleMap[s12?.dataset?.state]?.animate?.(s12);
+      }
+
+      appState = STATES.SLIDE;
+      blocked  = false;
+    },
+  });
+}
+
+async function runCinematicTransition6() {
+  if (blocked) return;
+
+  blocked  = true;
+  appState = STATES.PLAYING;
+
+  await startCinematicPreload();
+
+  const s14 = deck.getCurrentSlide();
+  await new Promise(res =>
+    gsap.to(s14, {
+      scale: 1.06, opacity: 0, duration: 0.55, ease: 'power2.in', onComplete: res,
+    })
+  );
+
+  await playCinematic6({
+    onPOVReady: () => {
+      deck.next();
+
+      gsap.set(s14, { opacity: 1, scale: 1, clearProps: 'transform' });
+
+      const s15 = deck.getCurrentSlide();
+      if (s15) {
+        gsap.set(s15, { opacity: 1, scale: 1, visibility: 'visible' });
+        moduleMap[s15?.dataset?.state]?.animate?.(s15);
+      }
+
+      appState = STATES.SLIDE;
+      blocked  = false;
+    },
+  });
+}
+
 async function exitPOVMode() {
   if (blocked) return;
 
@@ -455,6 +544,14 @@ async function handleAdvance() {
     } else if (h === 6) {
       // Slide 7 → cinematic → Slide 8 (simulation & training)
       runCinematicTransition4();
+
+    } else if (h === 10) {
+      // Slide 11 (safety-shield) → cinematic → Slide 12 (training procedure)
+      runCinematicTransition5();
+
+    } else if (h === 13) {
+      // Slide 14 (evaluation comparison) → cinematic → Slide 15 (practical implementation)
+      runCinematicTransition6();
 
     } else {
       deck.next();

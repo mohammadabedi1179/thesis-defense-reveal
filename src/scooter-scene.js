@@ -143,21 +143,46 @@ const WAYPOINTS = [
   new THREE.Vector3( 48, 0,   4),   // 12
   new THREE.Vector3( 52, 0,  -2),   // 13 ─ gentle bend back
   new THREE.Vector3( 56, 0,   0),   // 14 ─ SIMULATION checkpoint  ★
+  new THREE.Vector3( 62, 0,   6),   // 15 ─ curves up, resuming the journey for leg 5
+  new THREE.Vector3( 69, 0,   4),   // 16 ─ end of curriculum phase 1 (no obstacles)
+  new THREE.Vector3( 76, 0,  -3),   // 17 ─ end of curriculum phase 2 (static obstacles)
+  new THREE.Vector3( 83, 0,   2),   // 18 ─ end of curriculum phase 3 (moving obstacle) / stop
+  new THREE.Vector3( 89, 0,  -3),   // 19 ─ curve into the mechanical-parts stretch (leg 6)
+  new THREE.Vector3( 95, 0,   4),   // 20 ─ winding through mechanical obstacles
+  new THREE.Vector3(101, 0,  -2),   // 21 ─ GEARBOX checkpoint  ★
 ];
 
 // Waypoint indices that receive visible checkpoint rings
-const CHECKPOINT_WP_INDICES = [4, 6, 10, 14];
+const CHECKPOINT_WP_INDICES = [4, 6, 10, 14, 21];
 const QUESTION_WP_INDEX     = 4;    // which WAYPOINTS entry has the ? symbol
 const MAGNIFIER_WP_INDEX    = 6;    // which WAYPOINTS entry has the magnifier/book symbol
 const AI_WP_INDEX           = 10;   // which WAYPOINTS entry has the AI/brain checkpoint
 const SIMULATION_WP_INDEX   = 14;   // which WAYPOINTS entry has the simulation/monitor checkpoint
+const CURRICULUM_P1_WP      = 16;   // end of curriculum phase 1
+const CURRICULUM_P2_WP      = 17;   // end of curriculum phase 2
+const CURRICULUM_P3_WP      = 18;   // end of curriculum phase 3 / final stop
+const GEARBOX_WP_INDEX      = 21;   // which WAYPOINTS entry has the gearbox checkpoint
 
 // Overview camera — elevated and slightly behind the path for the reveal shot
 const OV_POS  = new THREE.Vector3(12, 24, 32);
 const OV_LOOK = new THREE.Vector3(12,  0,  0);
 
+// ── Curriculum-leg static obstacles (phase 2) — positions verified against the
+// actual curve geometry (1.80 units clearance, same margin used elsewhere).
+const CURRICULUM_BOX1_POS = new THREE.Vector3(72.89, 0, 2.52);
+const CURRICULUM_BOX2_POS = new THREE.Vector3(72.24, 0, -2.47);
+
+// ── Mechanical-parts obstacles (leg 6) — positions verified against the real
+// curve geometry, ~1.9 units clearance.
+const MECH_SHAFT_POS   = new THREE.Vector3(88.81, 0, -0.96);
+const MECH_GEARBOX_POS = new THREE.Vector3(93.63, 0, -0.42);
+const MECH_HAMMER_POS  = new THREE.Vector3(97.68, 0,  4.91);
+
 // ── Module-level cinematic state ─────────────────────────────────────────────
 let cScene, cRenderer, cCamera, cClock;
+let cPipCamera = null;         // scooter's own camera, rendered as a PIP overlay for leg 6
+let cPipCameraActive = false;  // gates the second render pass in the loop
+let cSensorRaysGroup = null;   // ultrasonic fans + camera FOV frustum, child of cScooterGroup
 let cScooterGroup   = null;
 let cHumans         = [];
 let cPathCurve, cPathLine;
@@ -170,6 +195,8 @@ let cAISprite        = null;  // Sprite: AI neural network symbol
 let cSlideNum6Sprite = null;  // Sprite: "6"
 let cSimulationSprite = null; // Sprite: simulation monitor symbol
 let cSlideNum8Sprite  = null; // Sprite: "8"
+let cGearboxSprite    = null; // Sprite: gearbox symbol
+let cGearboxNumSprite = null; // Sprite: "6" (checkpoint 6)
 let cGoalLight       = null;  // PointLight at path end
 let cScooterT        = 0;
 let cScooterForward  = new THREE.Vector3(1, 0, 0);
@@ -293,6 +320,8 @@ export function initCinematicScene() {
     cCamera.position.copy(OV_POS);
     cCamera.lookAt(OV_LOOK);
 
+    cPipCamera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 60);
+
     cClock = new THREE.Clock();
 
     window.addEventListener('resize', () => {
@@ -307,6 +336,8 @@ export function initCinematicScene() {
     _buildCheckpoints();   // rings + ? sprite + hidden 3 sprite
     _buildGoalMarker();    // warm glow portal at path end
     _buildNearMissObstacle();  // dedicated close-call obstacle for leg 2
+    _buildCurriculumObstacles();  // phase-2 static obstacles for leg 5
+    _buildMechanicalObstacles();  // shaft/gearbox/hammer obstacles for leg 6
     _buildOverlayUI();     // stage-caption + flash-cut DOM elements for leg 4/5
     _buildDigitalTiles();  // Animus-style materialization tiles for leg 4
     _startLoop();
@@ -515,9 +546,9 @@ function _buildLighting() {
 function _buildEnvironment() {
   // Floor — extended to cover the longer winding path (x: 0–26)
   const floorMat = new THREE.MeshStandardMaterial({ color: C.floor, roughness: 0.88, metalness: 0.01 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(110, 70), floorMat);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(180, 70), floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(13, 0, -3);
+  floor.position.set(32, 0, -3);
   floor.receiveShadow = true;
   cScene.add(floor);
   cEnvMaterials.push(floorMat);
@@ -532,9 +563,9 @@ function _buildEnvironment() {
   const wMat = new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.9 });
   cEnvMaterials.push(wMat);
   [
-    [110, 5.5, 0.3,   13, 2.75, -27],  // back
-    [0.3, 5.5, 70,   -40, 2.75,  -3],  // left
-    [0.3, 5.5, 70,    66, 2.75,  -3],  // right
+    [180, 5.5, 0.3,   32, 2.75, -27],  // back
+    [0.3, 5.5, 70,   -58, 2.75,  -3],  // left
+    [0.3, 5.5, 70,   122, 2.75,  -3],  // right
   ].forEach(([w, h, d, x, y, z]) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wMat);
     m.position.set(x, y, z);
@@ -544,9 +575,9 @@ function _buildEnvironment() {
 
   // Ceiling (back-face, subtle warmth)
   const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf0e8e0, roughness: 0.95, side: THREE.BackSide });
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(110, 70), ceilMat);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(180, 70), ceilMat);
   ceil.rotation.x = Math.PI / 2;
-  ceil.position.set(13, 5.5, -3);
+  ceil.position.set(32, 5.5, -3);
   cScene.add(ceil);
   cEnvMaterials.push(ceilMat);
 
@@ -742,6 +773,32 @@ function _buildCheckpoints() {
       cSlideNum8Sprite.material.opacity = 0;
       cScene.add(cSlideNum8Sprite);
     }
+
+    // ── Gearbox checkpoint at GEARBOX_WP_INDEX ────────────────────────────────
+    const isGearbox = (wpIdx === GEARBOX_WP_INDEX);
+    if (isGearbox) {
+      const glowDiscGb = new THREE.Mesh(
+        new THREE.CircleGeometry(1.6, 32),
+        new THREE.MeshBasicMaterial({ color: 0x5b7688, transparent: true, opacity: 0.12 })
+      );
+      glowDiscGb.rotation.x = -Math.PI / 2;
+      glowDiscGb.position.copy(wp);
+      glowDiscGb.position.y = 0.02;
+      cScene.add(glowDiscGb);
+
+      cGearboxSprite = _makeGearboxSprite();
+      cGearboxSprite.position.copy(wp);
+      cGearboxSprite.position.y = 2.8;
+      cGearboxSprite.scale.set(3.0, 3.5, 1);
+      cScene.add(cGearboxSprite);
+
+      cGearboxNumSprite = _makeSymbolSprite('6', '#5b7688', '#ffffff');
+      cGearboxNumSprite.position.copy(wp);
+      cGearboxNumSprite.position.y = 2.8;
+      cGearboxNumSprite.scale.set(3.0, 3.5, 1);
+      cGearboxNumSprite.material.opacity = 0;
+      cScene.add(cGearboxNumSprite);
+    }
   });
 }
 
@@ -760,6 +817,11 @@ function _buildGoalMarker() {
 // Sits close to the path's dip through the S-bend between the ? and magnifier
 // checkpoints. A warning ring around its base stays invisible until triggered.
 let cEnvMaterials = [];   // wall/box/column/floor/ceiling materials — see _setBlueprintMode
+let cCurriculumBox1 = null;   // phase-2 static obstacle
+let cCurriculumBox2 = null;   // phase-2 static obstacle
+let cMechShaft   = null;
+let cMechGearbox = null;
+let cMechHammer  = null;
 let cNearMissBox  = null;
 let cNearMissRing = null;
 let cShieldRing   = null;   // safety-shield ring, child of cScooterGroup (built in _loadScooter)
@@ -785,6 +847,82 @@ function _attachShieldVisual(group) {
   cShieldGlow.rotation.x = -Math.PI / 2;
   cShieldGlow.position.y = 0.03;
   group.add(cShieldGlow);
+}
+
+// ── Sensor-ray visualization (leg 6) ──────────────────────────────────────────
+// Ultrasonic fans (front + back) in blue, camera FOV frustum in white — child
+// of cScooterGroup so it tracks automatically. Local -Z is this group's true
+// forward (SCOOTER_HEADING_OFFSET = π means the +π flips which local axis
+// points along the actual direction of travel — verified against how
+// _placeScooter derives cScooterGroup.rotation.y from the path tangent).
+// Hidden by default; shown only during leg 6.
+function _buildSensorRays() {
+  if (!cScooterGroup) return;
+  cSensorRaysGroup = new THREE.Group();
+  cSensorRaysGroup.visible = false;
+
+  const blueMat  = new THREE.LineBasicMaterial({ color: 0x4a7fd6, transparent: true, opacity: 0 });
+  const whiteMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 });
+  const fanAngles = [-0.5, -0.25, 0, 0.25, 0.5];
+
+  const frontOrigin = new THREE.Vector3(0, 0.15, -0.55);
+  fanAngles.forEach(a => {
+    const dir = new THREE.Vector3(Math.sin(a), -0.05, -Math.cos(a)).normalize();
+    const end = frontOrigin.clone().addScaledVector(dir, 3.2);
+    cSensorRaysGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([frontOrigin, end]), blueMat
+    ));
+  });
+
+  const backOrigin = new THREE.Vector3(0, 0.15, 0.55);
+  fanAngles.forEach(a => {
+    const dir = new THREE.Vector3(Math.sin(a), -0.05, Math.cos(a)).normalize();
+    const end = backOrigin.clone().addScaledVector(dir, 3.2);
+    cSensorRaysGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([backOrigin, end]), blueMat
+    ));
+  });
+
+  // Camera FOV frustum — converges at the mast, fans out to a rectangle ahead
+  const camOrigin = new THREE.Vector3(0, 1.55, -0.15);
+  const farDist = 7.5, halfW = 1.6, halfH = 1.0;
+  const cornerOffsets = [
+    new THREE.Vector3(-halfW,  halfH, -farDist),
+    new THREE.Vector3( halfW,  halfH, -farDist),
+    new THREE.Vector3( halfW, -halfH, -farDist),
+    new THREE.Vector3(-halfW, -halfH, -farDist),
+  ];
+  cornerOffsets.forEach(offset => {
+    const end = camOrigin.clone().add(offset);
+    cSensorRaysGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([camOrigin, end]), whiteMat
+    ));
+  });
+  for (let i = 0; i < 4; i++) {
+    const a = camOrigin.clone().add(cornerOffsets[i]);
+    const b = camOrigin.clone().add(cornerOffsets[(i + 1) % 4]);
+    cSensorRaysGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), whiteMat));
+  }
+
+  cScooterGroup.add(cSensorRaysGroup);
+}
+
+// Fades the sensor rays in/out and toggles the PIP camera together.
+function _setSensorVisualization(active) {
+  if (!cSensorRaysGroup) return;
+  if (active) cSensorRaysGroup.visible = true;
+  cSensorRaysGroup.children.forEach(line => {
+    gsap.to(line.material, {
+      opacity: active ? (line.material.color.getHex() === 0x4a7fd6 ? 0.7 : 0.75) : 0,
+      duration: 0.5,
+      onComplete: () => { if (!active) cSensorRaysGroup.visible = false; },
+    });
+  });
+  cPipCameraActive = active;
+  if (cPipFrameEl) {
+    gsap.killTweensOf(cPipFrameEl);
+    gsap.to(cPipFrameEl, { opacity: active ? 1 : 0, duration: 0.5 });
+  }
 }
 
 const SHIELD_COLORS = {
@@ -824,6 +962,37 @@ function _setShieldLevel(level) {
   } else {
     cShieldRing.scale.set(1, 1, 1);
   }
+}
+
+// Continuous, per-frame proximity-based shield — directly sets color/opacity
+// each call rather than tweening, since this runs every frame and spawning a
+// gsap tween per frame would be wasteful. Always at least dimly visible
+// (never fully hidden), brightening and reddening smoothly as minDist shrinks.
+const SHIELD_PROXIMITY_SAFE_DIST   = 5.0;
+const SHIELD_PROXIMITY_DANGER_DIST = 1.6;
+const SHIELD_SAFE_COLOR    = new THREE.Color(0x7d9d9c);
+const SHIELD_CAUTION_COLOR = new THREE.Color(0xc9a27e);
+const SHIELD_DANGER_COLOR  = new THREE.Color(0xc23326);
+
+function _updateShieldByProximity(minDist) {
+  if (!cShieldRing || !cShieldGlow) return;
+  const t = THREE.MathUtils.clamp(
+    1 - (minDist - SHIELD_PROXIMITY_DANGER_DIST) / (SHIELD_PROXIMITY_SAFE_DIST - SHIELD_PROXIMITY_DANGER_DIST),
+    0, 1
+  );
+  const col = t < 0.5
+    ? SHIELD_SAFE_COLOR.clone().lerp(SHIELD_CAUTION_COLOR, t * 2)
+    : SHIELD_CAUTION_COLOR.clone().lerp(SHIELD_DANGER_COLOR, (t - 0.5) * 2);
+
+  cShieldRing.material.color.copy(col);
+  cShieldGlow.material.color.copy(col);
+
+  const opacity = 0.35 + t * 0.55;   // always visible (min 0.35), up to 0.9 at danger
+  cShieldRing.material.opacity = opacity;
+  cShieldGlow.material.opacity = opacity * 0.4;
+
+  const scale = 1 + t * 0.12;
+  cShieldRing.scale.set(scale, scale, scale);
 }
 
 // ── "Calculated path" visualization (leg 2) ───────────────────────────────────
@@ -1001,6 +1170,74 @@ async function _playDigitizeTransition() {
 }
 
 
+// ── Curriculum-leg static obstacles (checkpoint 5, phase 2) ───────────────────
+// Offset ~1.8 units either side of the path centerline (z=18) — close enough
+// for the proximity shield to react, not close enough to clip the scooter.
+// Hidden by default; faded in at the start of phase 2.
+function _buildCurriculumObstacles() {
+  const mat1 = new THREE.MeshStandardMaterial({ color: C.boxes, roughness: 0.82, transparent: true, opacity: 0 });
+  cCurriculumBox1 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, 1.3), mat1);
+  cCurriculumBox1.position.copy(CURRICULUM_BOX1_POS);
+  cCurriculumBox1.position.y = 0.55;
+  cCurriculumBox1.castShadow = cCurriculumBox1.receiveShadow = true;
+  cScene.add(cCurriculumBox1);
+
+  const mat2 = new THREE.MeshStandardMaterial({ color: C.boxes, roughness: 0.82, transparent: true, opacity: 0 });
+  cCurriculumBox2 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 1.4), mat2);
+  cCurriculumBox2.position.copy(CURRICULUM_BOX2_POS);
+  cCurriculumBox2.position.y = 0.6;
+  cCurriculumBox2.castShadow = cCurriculumBox2.receiveShadow = true;
+  cScene.add(cCurriculumBox2);
+}
+
+// ── Mechanical-parts obstacles (leg 6) — a shaft, a gearbox housing, and a
+// hammer, built from primitives with a steel-gray material since there are
+// no dedicated GLB assets for these. Hidden by default; faded in as leg 6 starts.
+function _buildMechanicalObstacles() {
+  const steelMat = () => new THREE.MeshStandardMaterial({
+    color: 0x6b6f74, roughness: 0.45, metalness: 0.65, transparent: true, opacity: 0,
+  });
+
+  // Shaft — long thin cylinder lying on its side
+  cMechShaft = new THREE.Group();
+  const shaftBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.6, 16), steelMat());
+  shaftBody.rotation.z = Math.PI / 2;
+  shaftBody.castShadow = shaftBody.receiveShadow = true;
+  cMechShaft.add(shaftBody);
+  cMechShaft.position.copy(MECH_SHAFT_POS);
+  cMechShaft.position.y = 0.18;
+  cScene.add(cMechShaft);
+
+  // Gearbox — boxy housing with a small cylindrical output shaft stub
+  cMechGearbox = new THREE.Group();
+  const gbHousing = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.0, 1.1), steelMat());
+  gbHousing.position.y = 0.5;
+  gbHousing.castShadow = gbHousing.receiveShadow = true;
+  cMechGearbox.add(gbHousing);
+  const gbStub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.5, 14), steelMat());
+  gbStub.rotation.z = Math.PI / 2;
+  gbStub.position.set(0.85, 0.5, 0);
+  gbStub.castShadow = true;
+  cMechGearbox.add(gbStub);
+  cMechGearbox.position.copy(MECH_GEARBOX_POS);
+  cScene.add(cMechGearbox);
+
+  // Hammer — cylindrical handle + rectangular head, leaning against the ground
+  cMechHammer = new THREE.Group();
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 10), steelMat());
+  handle.position.y = 0.7;
+  handle.castShadow = true;
+  cMechHammer.add(handle);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.22), steelMat());
+  head.position.y = 1.35;
+  head.castShadow = true;
+  cMechHammer.add(head);
+  cMechHammer.rotation.z = 0.35;   // leaning
+  cMechHammer.position.copy(MECH_HAMMER_POS);
+  cScene.add(cMechHammer);
+}
+
+
 function _buildNearMissObstacle() {
   const mat = new THREE.MeshStandardMaterial({ color: C.boxes, roughness: 0.82 });
   cNearMissBox = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 1.3), mat);
@@ -1045,6 +1282,7 @@ function _triggerNearMiss() {
 // and a full-viewport flash-cut overlay, both independent of the 3D canvas.
 let cStageCaptionEl = null;
 let cFlashEl         = null;
+let cPipFrameEl      = null;   // DOM border for the leg-6 scooter-camera PIP overlay
 
 function _buildOverlayUI() {
   if (cStageCaptionEl && cFlashEl) return;   // already built (re-entering scene init)
@@ -1076,6 +1314,24 @@ function _buildOverlayUI() {
     opacity: '0', pointerEvents: 'none', zIndex: '140',
   });
   document.body.appendChild(cFlashEl);
+
+  cPipFrameEl = document.createElement('div');
+  Object.assign(cPipFrameEl.style, {
+    position: 'fixed', top: '2.5%', left: '2.5%', width: '22%', aspectRatio: '16/9',
+    border: '3px solid #4a7fd6', borderRadius: '8px',
+    boxShadow: '0 8px 24px rgba(30,40,60,0.35), inset 0 0 0 1px rgba(255,255,255,0.5)',
+    opacity: '0', pointerEvents: 'none', zIndex: '95',
+    transition: 'none',
+  });
+  const pipLabel = document.createElement('div');
+  Object.assign(pipLabel.style, {
+    position: 'absolute', bottom: '-26px', left: '0',
+    fontFamily: 'Vazirmatn, Tahoma, Arial, sans-serif',
+    fontSize: '13px', fontWeight: '700', color: '#4a7fd6',
+  });
+  pipLabel.textContent = 'دوربین اسکوتر';
+  cPipFrameEl.appendChild(pipLabel);
+  document.body.appendChild(cPipFrameEl);
 }
 
 function _showStageCaption(title, subtitle) {
@@ -1474,6 +1730,83 @@ function _makeSimulationSprite() {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Gearbox-checkpoint icon sprite builder — steel-blue gear symbol
+// ─────────────────────────────────────────────────────────────────────────────
+function _makeGearboxSprite() {
+  const SIZE = 256;
+  const cv   = document.createElement('canvas');
+  cv.width   = SIZE;
+  cv.height  = SIZE;
+  const ctx  = cv.getContext('2d');
+  const cx   = SIZE / 2;
+  const cy   = SIZE / 2;
+  const R    = 108;
+  const STEEL = '#5b7688';
+
+  // Glow halo rings
+  for (let i = 3; i >= 1; i--) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + i * 7, 0, Math.PI * 2);
+    ctx.strokeStyle = STEEL;
+    ctx.globalAlpha = 0.08 * i;
+    ctx.lineWidth   = 6;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Background circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = STEEL;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth   = 3;
+  ctx.stroke();
+
+  // ── Gear symbol ─────────────────────────────────────────────────────────
+  const gCx = cx, gCy = cy - 6;
+  const outerR = 46, innerR = 33, holeR = 16;
+  const teeth  = 8;
+
+  ctx.fillStyle = 'rgba(250,246,240,0.95)';
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i++) {
+    const a0 = (i / teeth) * Math.PI * 2;
+    const a1 = a0 + (Math.PI * 2) / teeth * 0.5;
+    const a2 = a0 + (Math.PI * 2) / teeth;
+    ctx.lineTo(gCx + Math.cos(a0) * innerR, gCy + Math.sin(a0) * innerR);
+    ctx.lineTo(gCx + Math.cos(a0) * outerR, gCy + Math.sin(a0) * outerR);
+    ctx.lineTo(gCx + Math.cos(a1) * outerR, gCy + Math.sin(a1) * outerR);
+    ctx.lineTo(gCx + Math.cos(a1) * innerR, gCy + Math.sin(a1) * innerR);
+    ctx.lineTo(gCx + Math.cos(a2) * innerR, gCy + Math.sin(a2) * innerR);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Center hole (cut out)
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(gCx, gCy, holeR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Small "GB" label at bottom of circle
+  ctx.fillStyle    = 'rgba(255,255,255,0.70)';
+  ctx.font         = 'bold 20px Arial, sans-serif';
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('GB', cx, cy + 80);
+
+  const texture  = new THREE.CanvasTexture(cv);
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0 });
+  return new THREE.Sprite(material);
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Checkpoint reveal:  magnifier ──► 4
 // ─────────────────────────────────────────────────────────────────────────────
 async function _triggerMagnifierReveal() {
@@ -1734,6 +2067,54 @@ async function _triggerSimulationReveal() {
   );
 }
 
+async function _triggerGearboxReveal() {
+  const ring5 = cCheckpointRings[4];   // ring at GEARBOX_WP_INDEX
+  if (ring5) {
+    const col = { r: 0.36, g: 0.46, b: 0.53 };  // starts steel-blue
+    gsap.to(col, {
+      r: 0.96, g: 0.93, b: 0.88,                 // fades to warm white
+      duration: 0.6,
+      onUpdate: () => ring5.material.color.setRGB(col.r, col.g, col.b),
+    });
+    gsap.to(ring5.scale, {
+      x: 1.55, y: 1.55, z: 1.55, duration: 0.30, ease: 'power2.out',
+      onComplete: () =>
+        gsap.to(ring5.scale, { x: 1, y: 1, z: 1, duration: 0.40, ease: 'power2.in' }),
+    });
+  }
+
+  if (!cGearboxSprite || !cGearboxNumSprite) return;
+
+  // Phase A: gearbox sprite shrinks and fades out
+  await new Promise(res => {
+    gsap.to(cGearboxSprite.scale, {
+      x: 0.1, y: 0.1, z: 0.1,
+      duration: 0.42, ease: 'power2.in',
+    });
+    gsap.to(cGearboxSprite.material, {
+      opacity: 0, duration: 0.38, ease: 'power2.in', onComplete: res,
+    });
+  });
+
+  // Phase B: "6" pops in with back-ease overshoot
+  cGearboxNumSprite.scale.set(0.1, 0.1, 1);
+  await new Promise(res => {
+    gsap.to(cGearboxNumSprite.scale, {
+      x: 3.6, y: 4.1, z: 1, duration: 0.55, ease: 'back.out(2.2)',
+    });
+    gsap.to(cGearboxNumSprite.material, {
+      opacity: 1, duration: 0.32, ease: 'power1.out', onComplete: res,
+    });
+  });
+
+  // Phase C: settle to resting size
+  await new Promise(res =>
+    gsap.to(cGearboxNumSprite.scale, {
+      x: 3.0, y: 3.5, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
+    })
+  );
+}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Third cinematic: resumes from magnifier checkpoint → AI checkpoint → slide 6
@@ -1906,6 +2287,181 @@ export async function playCinematic4({ onPOVReady } = {}) {
 }
 
 
+// Checkpoint 5 — curriculum learning + reward signal, slide 11 → slide 12.
+// Resumes the main journey from wherever checkpoint 4 left it (WAYPOINTS 15-18
+// extend the same cPathCurve with real turns) rather than a disconnected leg.
+// Three phases (~20s total): no obstacles → static obstacles → moving
+// obstacle, with the safety shield visible throughout and reacting to live
+// proximity, plus the reward ticker and a stage caption for each phase.
+export async function playCinematic5({ onPOVReady } = {}) {
+  await initCinematicScene();
+
+  const canvas = _getCinematicCanvas();
+  if (!canvas) return;
+
+  _showCinematicCanvas(canvas);
+  _renderCinematicFrame();
+  await _animVal(0, 1, 0.65, v => (canvas.style.opacity = v));
+  await _delay(300);
+
+  cCameraMode = 'FOLLOW';
+
+  // Reward ticker runs the whole leg, concurrently — not awaited.
+  _playRewardTicker(14, 1400);
+
+  const startT = cScooterT;   // resumes exactly where checkpoint 4 left off
+  const t16 = _getArcLengthTForWaypoint(CURRICULUM_P1_WP);
+  const t17 = _getArcLengthTForWaypoint(CURRICULUM_P2_WP);
+  const t18 = _getArcLengthTForWaypoint(CURRICULUM_P3_WP);
+
+  async function travel(fromT, toT, durationSec, getMinDist) {
+    return new Promise(res => {
+      const obj = { t: fromT };
+      gsap.to(obj, {
+        t: toT,
+        duration: durationSec,
+        ease: 'power1.inOut',
+        onUpdate: () => {
+          _placeScooter(obj.t);
+          _doFollowCamera();
+          _updateShieldByProximity(getMinDist ? getMinDist() : Infinity);
+        },
+        onComplete: res,
+      });
+    });
+  }
+
+  // ── Phase 1: no obstacles — shield stays calm ─────────────────────────────
+  _showStageCaption('مرحله ۱', 'بدون مانع، مسیر باز');
+  await travel(startT, t16, 6.5, null);
+
+  // ── Phase 2: static obstacles fade in ─────────────────────────────────────
+  _flashCut();
+  _showStageCaption('مرحله ۲', 'موانع ایستا');
+  if (cCurriculumBox1) gsap.to(cCurriculumBox1.material, { opacity: 1, duration: 0.5 });
+  if (cCurriculumBox2) gsap.to(cCurriculumBox2.material, { opacity: 1, duration: 0.5 });
+
+  await travel(t16, t17, 7.0, () => {
+    const p = cScooterGroup.position;
+    const d1 = cCurriculumBox1 ? p.distanceTo(cCurriculumBox1.position) : Infinity;
+    const d2 = cCurriculumBox2 ? p.distanceTo(cCurriculumBox2.position) : Infinity;
+    return Math.min(d1, d2);
+  });
+
+  // ── Phase 3: moving obstacle — a human crosses the path ───────────────────
+  _flashCut();
+  _showStageCaption('مرحله ۳', 'مانع متحرک');
+  const mover = cHumans[0]?.mesh;
+  if (mover) {
+    mover.position.set(76.80, mover.position.y, 0.64);
+    mover.rotation.y = Math.PI;
+  }
+  _crossPedestrian(0, 80.88, -4.30, 2600, 2.4);   // verified close-but-clear pass
+
+  await travel(t17, t18, 6.5, () => {
+    const p = cScooterGroup.position;
+    const dHuman = mover ? p.distanceTo(mover.position) : Infinity;
+    const d1 = cCurriculumBox1 ? p.distanceTo(cCurriculumBox1.position) : Infinity;
+    const d2 = cCurriculumBox2 ? p.distanceTo(cCurriculumBox2.position) : Infinity;
+    return Math.min(dHuman, d1, d2);
+  });
+
+  // ── Wrap up ────────────────────────────────────────────────────────────────
+  _hideStageCaption();
+  _setShieldLevel('safe');   // relax and hide again, ready for future legs
+  if (cCurriculumBox1) gsap.to(cCurriculumBox1.material, { opacity: 0, duration: 0.6 });
+  if (cCurriculumBox2) gsap.to(cCurriculumBox2.material, { opacity: 0, duration: 0.6 });
+
+  await _delay(400);
+
+  await _animVal(1, 0, 0.65, v => (canvas.style.opacity = v));
+  _parkCinematicCanvas(canvas);
+
+  if (onPOVReady) onPOVReady();
+}
+
+
+// Checkpoint 6 — practical implementation / real sensor suite, slide 14 →
+// slide 15. Resumes from wherever checkpoint 5 left off (WAYPOINTS 19-21
+// extend the same curve). The scooter's ultrasonic sensor fans and camera
+// FOV frustum become visible for this leg, plus a live PIP view from the
+// scooter's own camera, while it winds past a shaft, a gearbox, and a
+// hammer — then a gearbox icon reveals "6".
+export async function playCinematic6({ onPOVReady } = {}) {
+  await initCinematicScene();
+
+  const canvas = _getCinematicCanvas();
+  if (!canvas) return;
+
+  _showCinematicCanvas(canvas);
+  _renderCinematicFrame();
+  await _animVal(0, 1, 0.65, v => (canvas.style.opacity = v));
+  await _delay(300);
+
+  cCameraMode = 'FOLLOW';
+
+  // Sensor rays + PIP camera come on for this leg specifically
+  _setSensorVisualization(true);
+
+  // Mechanical obstacles fade in
+  [cMechShaft, cMechGearbox, cMechHammer].forEach(group => {
+    if (!group) return;
+    group.children.forEach(mesh => gsap.to(mesh.material, { opacity: 1, duration: 0.5 }));
+  });
+
+  const startT = cScooterT;   // resumes exactly where checkpoint 5 left off
+  const t21 = _getArcLengthTForWaypoint(GEARBOX_WP_INDEX);
+
+  await new Promise(res => {
+    const obj = { t: startT };
+    gsap.to(obj, {
+      t: t21,
+      duration: 9,
+      ease: 'power1.inOut',
+      onUpdate: () => {
+        _placeScooter(obj.t);
+        _doFollowCamera();
+      },
+      onComplete: res,
+    });
+  });
+
+  // Gearbox ring fades in as we arrive; ring at the previous checkpoint fades out
+  if (cCheckpointRings[3]) gsap.to(cCheckpointRings[3].material, { opacity: 0, duration: 0.6 });
+
+  await _delay(300);
+
+  // ── Gearbox → "6" reveal ──────────────────────────────────────────────────
+  if (cGearboxSprite) {
+    gsap.fromTo(cGearboxSprite.scale,
+      { x: 0.2, y: 0.2, z: 0.2 },
+      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+    );
+    gsap.to(cGearboxSprite.material, { opacity: 1, duration: 0.4 });
+  }
+  if (cCheckpointRings[4]) gsap.to(cCheckpointRings[4].material, { opacity: 0.95, duration: 0.45 });
+
+  await _delay(500);
+  await _triggerGearboxReveal();
+
+  await _delay(300);
+
+  // ── Wrap up ────────────────────────────────────────────────────────────────
+  _setSensorVisualization(false);
+  [cMechShaft, cMechGearbox, cMechHammer].forEach(group => {
+    if (!group) return;
+    group.children.forEach(mesh => gsap.to(mesh.material, { opacity: 0, duration: 0.6 }));
+  });
+
+  await _delay(300);
+
+  await _animVal(1, 0, 0.65, v => (canvas.style.opacity = v));
+  _parkCinematicCanvas(canvas);
+
+  if (onPOVReady) onPOVReady();
+}
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Asset loaders
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1948,6 +2504,7 @@ function _loadScooter(done) {
       // Safety-shield ring + glow — child of the group so it tracks the scooter
       // for free. Hidden by default; _setShieldLevel() drives it during leg 3.
       _attachShieldVisual(cScooterGroup);
+      _buildSensorRays();   // ultrasonic fans + camera frustum, for leg 6
 
       done();
     },
@@ -1958,6 +2515,7 @@ function _loadScooter(done) {
       _placeScooter(cScooterT);   // snap to wherever the animation has reached
 
       _attachShieldVisual(cScooterGroup);
+      _buildSensorRays();   // ultrasonic fans + camera frustum, for leg 6
 
       done();
     }
@@ -2237,8 +2795,36 @@ function _startLoop() {
       cSimulationSprite.position.y = WAYPOINTS[SIMULATION_WP_INDEX].y + 2.8 + bob;
     if (cSlideNum8Sprite && cSlideNum8Sprite.material.opacity > 0.02)
       cSlideNum8Sprite.position.y = WAYPOINTS[SIMULATION_WP_INDEX].y + 2.8 + bob;
+    if (cGearboxSprite && cGearboxSprite.material.opacity > 0.02)
+      cGearboxSprite.position.y = WAYPOINTS[GEARBOX_WP_INDEX].y + 2.8 + bob;
+    if (cGearboxNumSprite && cGearboxNumSprite.material.opacity > 0.02)
+      cGearboxNumSprite.position.y = WAYPOINTS[GEARBOX_WP_INDEX].y + 2.8 + bob;
 
     cRenderer.render(cScene, cCamera);
+
+    // PIP scooter-camera view (leg 6) — second render pass into a small
+    // top-left viewport, using scissor so it doesn't affect the main render.
+    if (cPipCameraActive && cPipCamera) {
+      const w = cinCanvas.clientWidth || cinCanvas.width;
+      const h = cinCanvas.clientHeight || cinCanvas.height;
+      const pipW = Math.round(w * 0.22);
+      const pipH = Math.round(pipW * 9 / 16);
+      const pipX = Math.round(w * 0.025);
+      const pipY = Math.round(h - pipH - h * 0.025);   // measured from bottom in GL coords
+
+      const mountOffset = new THREE.Vector3(0, 1.55, -0.15).applyQuaternion(cScooterGroup.quaternion);
+      cPipCamera.position.setFromMatrixPosition(cScooterGroup.matrixWorld).add(mountOffset);
+      const localFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cScooterGroup.quaternion);
+      const lookTarget = cPipCamera.position.clone().add(localFwd.multiplyScalar(6));
+      cPipCamera.lookAt(lookTarget);
+
+      cRenderer.setScissorTest(true);
+      cRenderer.setScissor(pipX, pipY, pipW, pipH);
+      cRenderer.setViewport(pipX, pipY, pipW, pipH);
+      cRenderer.render(cScene, cPipCamera);
+      cRenderer.setScissorTest(false);
+      cRenderer.setViewport(0, 0, w, h);
+    }
   })();
 }
 
