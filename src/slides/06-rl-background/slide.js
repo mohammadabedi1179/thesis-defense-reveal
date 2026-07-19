@@ -1,660 +1,797 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Slide 06 — یادگیری تقویتی: مبانی و کاربرد در ناوبری
-// Click-through: 7 steps before advancing
+// Slide 06 — یادگیری تقویتی در ناوبری اسکوتر
+// Inspired by state-representation interaction diagram
+// Click-through: 2 steps before advancing
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const html = /* html */`
 <div class="slide-canvas rl-slide" dir="rtl">
 
-  <!-- Backgrounds -->
   <div class="soft-grid"></div>
   <div class="warm-orb orb-one"></div>
   <div class="warm-orb orb-two"></div>
   <div class="warm-orb orb-three"></div>
 
-  <!-- Slide number -->
   <div class="rl-num">۰۶</div>
 
-  <!-- ── HEADER ──────────────────────────────────────────────── -->
-  <div class="rl-header" id="rl-hdr">
+  <!-- Header -->
+  <div class="rl-header" id="rl-header">
     <span class="rl-tag">پیش‌زمینه نظری</span>
-    <h2 class="rl-title">یادگیری تقویتی — مبانی و کاربرد در ناوبری</h2>
-    <div class="rl-rule" id="rl-rule"></div>
+    <h2 class="rl-title">یادگیری تقویتی در ناوبری اسکوتر</h2>
+    <p class="rl-subtitle">
+      عامل با مشاهده محیط، انتخاب کنش و دریافت پاداش، سیاست حرکتی خود را بهبود می‌دهد.
+    </p>
   </div>
 
-  <!-- ── LEFT: RL LOOP DIAGRAM ──────────────────────────────── -->
-  <div class="rl-left" id="rl-left">
+  <!-- Main interaction diagram -->
+  <div class="rl-stage" id="rl-stage">
 
-    <div class="rl-loop-card" id="rl-loop-card">
-      <div class="rl-loop-title">حلقه تعاملی یادگیری تقویتی</div>
+    <svg class="rl-lines" viewBox="0 0 1320 520" xmlns="http://www.w3.org/2000/svg">
 
-      <svg class="rl-svg" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="rl-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#7D9D9C"/>
+        </marker>
 
-        <!-- Agent box -->
-        <g id="rl-agent" style="opacity:0">
-          <rect x="32" y="138" width="172" height="78" rx="14"
-            fill="rgba(125,157,156,0.13)" stroke="#7d9d9c" stroke-width="2.2"/>
-          <text class="rl-box-title" x="118" y="168" text-anchor="middle">عامل</text>
-          <text class="rl-box-sub"   x="118" y="188" text-anchor="middle">Agent</text>
-        </g>
+        <marker id="rl-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#C9A27E"/>
+        </marker>
+      </defs>
 
-        <!-- Environment box -->
-        <g id="rl-env" style="opacity:0">
-          <rect x="436" y="138" width="172" height="78" rx="14"
-            fill="rgba(201,162,126,0.13)" stroke="#c9a27e" stroke-width="2.2"/>
-          <text class="rl-box-title" x="522" y="168" text-anchor="middle">محیط</text>
-          <text class="rl-box-sub"   x="522" y="188" text-anchor="middle">Environment</text>
-        </g>
+      <!-- Observation: left environment → agent -->
+      <path id="rl-obs-path"
+            d="M 270 255 C 415 255, 460 255, 500 255"
+            fill="none"
+            stroke="#7D9D9C"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="10 9"
+            marker-end="url(#rl-arrow-blue)"/>
 
-        <!-- ACTION arrow (top arc: agent → env) -->
-        <path id="rl-action-path" class="rl-arc"
-          d="M 204 158 C 280 68 360 68 436 158"
-          stroke="#7d9d9c" fill="none" stroke-width="2.4"
-          stroke-dasharray="340" stroke-dashoffset="340" stroke-linecap="round"/>
-        <polygon id="rl-action-head" class="rl-arrowhead action-head"
-          points="436,158 422,148 428,164" style="opacity:0"/>
-        <g id="rl-action-label" style="opacity:0">
-          <text class="rl-arc-fa"  x="320" y="54" text-anchor="middle">عمل</text>
-          <text class="rl-arc-eq"  x="320" y="71" text-anchor="middle">aₜ</text>
-        </g>
+      <!-- Action: agent → right environment -->
+      <path id="rl-action-path"
+            d="M 820 255 C 850 255, 905 255, 1050 255"
+            fill="none"
+            stroke="#7D9D9C"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="10 9"
+            marker-end="url(#rl-arrow-blue)"/>
 
-        <!-- REWARD arrow (bottom-left arc: env → agent) -->
-        <path id="rl-reward-path" class="rl-arc"
-          d="M 436 196 C 370 282 270 282 204 196"
-          stroke="#c9a27e" fill="none" stroke-width="2.4"
-          stroke-dasharray="320" stroke-dashoffset="320" stroke-linecap="round"/>
-        <polygon id="rl-reward-head" class="rl-arrowhead reward-head"
-          points="204,196 216,208 208,192" style="opacity:0"/>
-        <g id="rl-reward-label" style="opacity:0">
-          <text class="rl-arc-fa amber" x="320" y="296" text-anchor="middle">پاداش</text>
-          <text class="rl-arc-eq amber" x="320" y="313" text-anchor="middle">rₜ</text>
-        </g>
+      <!-- Reward: next environment → agent, clean upper arc -->
+      <path id="rl-reward-path"
+            d="M 1100 155 C 1040 48, 755 38, 660 125"
+            fill="none"
+            stroke="#C9A27E"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="2 10"
+            marker-end="url(#rl-arrow-amber)"/>
 
-        <!-- STATE arrow (wide dashed arc: env → agent) -->
-        <path id="rl-state-path" class="rl-arc"
-          d="M 436 176 C 530 340 110 340 204 176"
-          stroke="#b7a99a" fill="none" stroke-width="2" stroke-dasharray="8 5"
-          stroke-linecap="round" opacity="0"/>
-        <polygon id="rl-state-head" class="rl-arrowhead state-head"
-          points="204,176 216,188 208,172" style="opacity:0"/>
-        <g id="rl-state-label" style="opacity:0">
-          <text class="rl-arc-fa muted" x="320" y="348" text-anchor="middle">حالت بعدی</text>
-          <text class="rl-arc-eq muted" x="320" y="363" text-anchor="middle">sₜ₊₁</text>
-        </g>
+      <!-- Observation label -->
+      <g>
+        <rect x="337" y="205" width="78" height="48" rx="16"
+              fill="rgba(250,246,240,0.80)"
+              stroke="rgba(216,202,189,0.72)"
+              stroke-width="1"/>
+        <text x="376" y="225" text-anchor="middle" class="rl-svg-label teal">
+          مشاهده
+        </text>
+        <text x="376" y="246" text-anchor="middle" class="rl-svg-eq">
+          O<tspan baseline-shift="sub">t</tspan>
+        </text>
+      </g>
 
-        <!-- Pulse dots (hidden until step 4) -->
-        <circle id="rl-dot-a" class="rl-dot teal-dot" r="6" cx="204" cy="158" opacity="0"/>
-        <circle id="rl-dot-r" class="rl-dot amber-dot" r="6" cx="436" cy="196" opacity="0"/>
+      <!-- Action label -->
+      <g>
+        <rect x="887" y="205" width="78" height="48" rx="16"
+              fill="rgba(250,246,240,0.80)"
+              stroke="rgba(216,202,189,0.72)"
+              stroke-width="1"/>
+        <text x="926" y="225" text-anchor="middle" class="rl-svg-label teal">
+          کنش
+        </text>
+        <text x="926" y="246" text-anchor="middle" class="rl-svg-eq">
+          a<tspan baseline-shift="sub">t</tspan>
+        </text>
+      </g>
 
-      </svg>
+      <!-- Reward label -->
+      <g>
+        <rect x="835" y="55" width="86" height="48" rx="16"
+              fill="rgba(250,246,240,0.84)"
+              stroke="rgba(201,162,126,0.36)"
+              stroke-width="1"/>
+        <text x="878" y="75" text-anchor="middle" class="rl-svg-label amber">
+          پاداش
+        </text>
+        <text x="878" y="96" text-anchor="middle" class="rl-svg-eq amber">
+          r<tspan baseline-shift="sub">t</tspan>
+        </text>
+      </g>
 
-      <!-- Reward counter strip -->
-      <div class="rl-reward-strip" id="rl-reward-strip" style="opacity:0">
-        <span class="rl-rstrip-label">گام زمانی:</span>
-        <span class="rl-rstrip-val" id="rl-step-val">t = 0</span>
-        <div class="rl-rstrip-sep"></div>
-        <span class="rl-rstrip-label">پاداش تجمعی:</span>
-        <div class="rl-rbar-wrap">
-          <div class="rl-rbar-fill" id="rl-rbar-fill" style="width:0%"></div>
+    </svg>
+
+    <!-- Left environment -->
+    <div class="rl-node rl-env-left" id="rl-env-left">
+      <div class="rl-node-kicker">محیط در گام فعلی</div>
+      <div class="rl-node-title">
+        مشاهده کنشگر
+      </div>
+      <div class="rl-node-sub">
+        داده‌های حسگری و وضعیت نسبی هدف و موانع
+      </div>
+      <div class="rl-node-eq" dir="ltr">O<sub>t</sub></div>
+    </div>
+
+    <!-- Agent -->
+    <div class="rl-node rl-agent" id="rl-agent">
+      <div class="rl-policy-icon">
+        <svg viewBox="0 0 64 64" fill="none">
+          <!-- input nodes -->
+          <circle cx="14" cy="18" r="4" stroke="white" stroke-width="2"/>
+          <circle cx="14" cy="32" r="4" stroke="white" stroke-width="2"/>
+          <circle cx="14" cy="46" r="4" stroke="white" stroke-width="2"/>
+
+          <!-- hidden nodes -->
+          <circle cx="32" cy="24" r="4" stroke="white" stroke-width="2"/>
+          <circle cx="32" cy="40" r="4" stroke="white" stroke-width="2"/>
+
+          <!-- output nodes -->
+          <circle cx="50" cy="24" r="4" stroke="white" stroke-width="2"/>
+          <circle cx="50" cy="40" r="4" stroke="white" stroke-width="2"/>
+
+          <!-- connections -->
+          <path d="M18 18L28 24M18 18L28 40M18 32L28 24M18 32L28 40M18 46L28 24M18 46L28 40"
+                stroke="white" stroke-width="1.4" opacity="0.55"/>
+          <path d="M36 24L46 24M36 24L46 40M36 40L46 24M36 40L46 40"
+                stroke="white" stroke-width="1.4" opacity="0.55"/>
+
+          <!-- velocity symbols -->
+          <text x="50" y="18" text-anchor="middle"
+                fill="white" font-size="8" font-weight="800"
+                font-family="Vazirmatn, Tahoma, Arial">v</text>
+          <text x="50" y="54" text-anchor="middle"
+                fill="white" font-size="8" font-weight="800"
+                font-family="Vazirmatn, Tahoma, Arial">ω</text>
+        </svg>
+      </div>
+      <div class="rl-node-kicker">کنشگر</div>
+      <div class="rl-node-title">
+        سیاست کنترلی
+      </div>
+      <div class="rl-node-sub">
+        انتخاب فرمان مناسب برای حرکت اسکوتر
+      </div>
+      <div class="rl-node-eq" dir="ltr">π(a | O)</div>
+    </div>
+
+    <!-- Right environment -->
+    <div class="rl-node rl-env-right" id="rl-env-right">
+      <div class="rl-node-kicker">محیط در گام بعدی</div>
+      <div class="rl-node-title">
+        مشاهده بعدی
+      </div>
+      <div class="rl-node-sub">
+        نتیجه اعمال فرمان و تغییر وضعیت محیط
+      </div>
+      <div class="rl-node-eq" dir="ltr">O<sub>t+1</sub></div>
+    </div>
+
+    <!-- Sensors under left and right environments -->
+    <div class="rl-sensor-row rl-sensors-left" id="rl-sensors-left">
+      <div class="rl-sensor-card">
+        <div class="rl-sensor-icon cam">
+          <svg viewBox="0 0 44 44" fill="none">
+            <rect x="6" y="14" width="32" height="20" rx="4"/>
+            <circle cx="16" cy="24" r="5"/>
+            <circle cx="28" cy="24" r="5"/>
+          </svg>
         </div>
-        <span class="rl-rstrip-num" id="rl-rstrip-num">0</span>
+        <span>دوربین استریو</span>
+      </div>
+
+      <div class="rl-sensor-card">
+        <div class="rl-sensor-icon us">
+          <svg viewBox="0 0 44 44" fill="none">
+            <rect x="8" y="16" width="28" height="12" rx="3"/>
+            <circle cx="16" cy="22" r="4"/>
+            <circle cx="28" cy="22" r="4"/>
+            <path d="M4 22c0-3 1-5 2-6M40 22c0-3-1-5-2-6" stroke-dasharray="1 3"/>
+          </svg>
+        </div>
+        <span>فراصوت</span>
+      </div>
+
+      <div class="rl-sensor-card">
+        <div class="rl-sensor-icon imu">
+          <svg viewBox="0 0 44 44" fill="none">
+            <rect x="12" y="12" width="20" height="20" rx="3"/>
+            <path d="M22 12V4M22 4l-4 4M22 4l4 4"/>
+            <path d="M32 22h8M40 22l-4-4M40 22l-4 4"/>
+          </svg>
+        </div>
+        <span>IMU</span>
+      </div>
+
+      <div class="rl-sensor-card">
+        <div class="rl-sensor-icon enc">
+          <svg viewBox="0 0 44 44" fill="none">
+            <circle cx="22" cy="22" r="14"/>
+            <circle cx="22" cy="22" r="3"/>
+            <path d="M22 8v4M22 30v4M8 22h4M30 22h4"/>
+          </svg>
+        </div>
+        <span>انکودر</span>
       </div>
     </div>
 
-    <!-- Objective box (appears on step 4) -->
-    <div class="rl-obj-box" id="rl-obj-box" style="opacity:0;transform:translateY(14px)">
-      <span class="rl-obj-icon">🎯</span>
-      <span class="rl-obj-text">
-        هدف: بیشینه‌سازی
-        <strong>مجموع پاداش‌های تنزیل‌شده</strong>:
-        <span class="rl-eq" dir="ltr">G = Σ γᵗ rₜ</span>
-      </span>
-    </div>
-
-  </div>
-
-  <!-- ── RIGHT: CONCEPT CARDS ───────────────────────────────── -->
-  <div class="rl-right">
-
-    <!-- Card 1: MDP -->
-    <div class="rl-card" id="rl-card-mdp" style="opacity:0;transform:translateX(-28px)">
-      <div class="rl-card-bar c-teal"></div>
-      <div class="rl-card-inner">
-        <div class="rl-card-head">
-          <span class="rl-card-icon">🔄</span>
-          <span class="rl-card-name">فرایند تصمیم‌گیری مارکوف</span>
-          <span class="rl-card-en">MDP</span>
-        </div>
-        <div class="rl-mdp-badges" id="rl-mdp-badges">
-          <span class="rl-badge b-s">S</span>
-          <span class="rl-badge b-a">A</span>
-          <span class="rl-badge b-p">P</span>
-          <span class="rl-badge b-r">R</span>
-          <span class="rl-badge b-g">γ</span>
-        </div>
-        <div class="rl-badge-labels">
-          <span>فضای حالت</span>
-          <span>فضای عمل</span>
-          <span>انتقال</span>
-          <span>پاداش</span>
-          <span>تخفیف</span>
-        </div>
+    <div class="rl-sensor-row rl-sensors-right" id="rl-sensors-right">
+      <div class="rl-sensor-card mini">
+        <span>مشاهده به‌روزشده</span>
       </div>
-    </div>
-
-    <!-- Card 2: Policy -->
-    <div class="rl-card" id="rl-card-pi" style="opacity:0;transform:translateX(-28px)">
-      <div class="rl-card-bar c-amber"></div>
-      <div class="rl-card-inner">
-        <div class="rl-card-head">
-          <span class="rl-card-icon">🧠</span>
-          <span class="rl-card-name">سیاست کنترلی</span>
-          <span class="rl-card-en">Policy π</span>
-        </div>
-        <div class="rl-pi-body">
-          <div class="rl-pi-eq" dir="ltr">aₜ ~ π(a | sₜ)</div>
-          <div class="rl-pi-grid" id="rl-pi-grid">
-            <!-- 3×3 gridworld: filled by JS -->
-          </div>
-        </div>
+      <div class="rl-sensor-card mini">
+        <span>فاصله جدید</span>
       </div>
-    </div>
-
-    <!-- Card 3: Why RL -->
-    <div class="rl-card" id="rl-card-why" style="opacity:0;transform:translateX(-28px)">
-      <div class="rl-card-bar c-muted"></div>
-      <div class="rl-card-inner">
-        <div class="rl-card-head">
-          <span class="rl-card-icon">🤖</span>
-          <span class="rl-card-name">چرا یادگیری تقویتی برای ناوبری؟</span>
-        </div>
-        <ul class="rl-why-list" id="rl-why-list">
-          <li style="opacity:0">محیط <strong>دینامیک</strong> و غیرقطعی — بدون نقشه از پیش‌ساخته</li>
-          <li style="opacity:0">فضای عمل <strong>پیوسته</strong> (سرعت خطی و زاویه‌ای)</li>
-          <li style="opacity:0">یادگیری از <strong>تجربه مستقیم</strong> بدون مدل صریح محیط</li>
-        </ul>
+      <div class="rl-sensor-card mini">
+        <span>وضعیت حرکت</span>
+      </div>
+      <div class="rl-sensor-card mini">
+        <span>ریسک برخورد</span>
       </div>
     </div>
 
   </div>
 
-  <!-- ── BOTTOM NOTE ─────────────────────────────────────────── -->
-  <div class="rl-bottom" id="rl-bottom" style="opacity:0">
-    در این پژوهش: الگوریتم <strong>SAC</strong> با حافظه زمانی <strong>LSTM</strong>
-    روی این چارچوب پیاده‌سازی شده — اسلاید بعدی ←
+  <!-- Mapping strip -->
+  <div class="rl-map-strip" id="rl-map-strip">
+
+    <div class="rl-map-item">
+      <span>مشاهده</span>
+      <strong>هدف، موانع، حسگرها</strong>
+    </div>
+
+    <div class="rl-map-item">
+      <span>عمل</span>
+      <strong>سرعت خطی و زاویه‌ای</strong>
+    </div>
+
+    <div class="rl-map-item">
+      <span>پاداش</span>
+      <strong>پیشرفت، ایمنی، نرمی حرکت</strong>
+    </div>
+
+    <div class="rl-map-item">
+      <span>هدف آموزش</span>
+      <strong>یادگیری سیاست بهتر در طول زمان</strong>
+    </div>
+
   </div>
+
+
+  <div class="rl-click-hint" id="rl-click-hint">click to reveal</div>
 
 </div>
 
 <style>
-/* ── Layout ──────────────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════
+   Slide 06 — RL Navigation Loop
+   ═══════════════════════════════════════════════════════════════ */
+
 .rl-slide {
-  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 18%, rgba(125,157,156,0.14), transparent 28%),
+    radial-gradient(circle at 18% 84%, rgba(201,162,126,0.13), transparent 30%),
+    linear-gradient(145deg, #faf6f0 0%, #f2e8de 56%, #ede0d2 100%);
   font-family: Vazirmatn, Tahoma, Arial, sans-serif;
 }
+
 .rl-num {
-  position: absolute; top: 30px; left: 48px;
-  font-size: 11px; letter-spacing: .22em;
-  color: var(--accent); opacity: .5; font-weight: 600;
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  font-size: 11px;
+  letter-spacing: .22em;
+  color: var(--accent);
+  opacity: .55;
+  font-weight: 700;
 }
 
-/* ── Header ─────────────────────────────────────────────── */
+/* Header */
 .rl-header {
-  position: absolute; top: 36px; right: 52px; left: 52px;
+  position: absolute;
+  top: 38px;
+  right: 62px;
+  left: 62px;
+  z-index: 20;
+  text-align: right;
   opacity: 0;
 }
+
 .rl-tag {
   display: inline-block;
-  font-size: 11px; letter-spacing: .2em; font-weight: 700;
-  color: var(--primary); margin-bottom: 7px;
-  text-transform: uppercase;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(216,202,189,0.82);
+  background: rgba(250,246,240,0.72);
+  color: rgba(107,98,91,0.70);
+  font-size: 12px;
+  font-weight: 850;
 }
+
 .rl-title {
-  margin: 0 0 12px; font-size: 27px; font-weight: 800;
-  color: var(--text); line-height: 1.3;
-}
-.rl-rule {
-  height: 2px; width: 0;
-  background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 55%, transparent 100%);
-  border-radius: 2px;
+  margin: 16px 0 0;
+  color: #463F3A;
+  font-size: 42px;
+  line-height: 1.16;
+  font-weight: 950;
+  letter-spacing: -0.035em;
 }
 
-/* ── Left column ─────────────────────────────────────────── */
-.rl-left {
+.rl-subtitle {
+  margin: 10px 0 0;
+  color: #6B625B;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Main stage */
+.rl-stage {
   position: absolute;
-  top: 148px; right: 52px; width: 680px;
-  display: flex; flex-direction: column; gap: 14px;
-}
-
-.rl-loop-card {
-  background: rgba(250,246,240,0.7);
-  border: 1px solid var(--edge); border-radius: 14px;
-  padding: 18px 20px 14px;
-  box-shadow: 0 2px 18px rgba(70,63,58,0.07);
-  opacity: 0;
-}
-.rl-loop-title {
-  font-size: 12px; font-weight: 700; letter-spacing: .08em;
-  color: var(--muted); margin-bottom: 8px;
-}
-.rl-svg { width: 100%; display: block; }
-
-/* SVG text */
-.rl-box-title {
-  font-family: Vazirmatn, Arial; font-size: 17px; font-weight: 700;
-  fill: var(--text);
-}
-.rl-box-sub {
-  font-family: Vazirmatn, Arial; font-size: 11px; font-weight: 400;
-  fill: var(--muted);
-}
-.rl-arc-fa {
-  font-family: Vazirmatn, Arial; font-size: 12px; font-weight: 700;
-  fill: #7d9d9c;
-}
-.rl-arc-eq {
-  font-family: 'Courier New', monospace; font-size: 11px; font-weight: 600;
-  fill: #7d9d9c;
-}
-.rl-arc-fa.amber, .rl-arc-eq.amber { fill: #c9a27e; }
-.rl-arc-fa.muted, .rl-arc-eq.muted { fill: #b7a99a; }
-.rl-arrowhead { }
-.action-head { fill: #7d9d9c; }
-.reward-head { fill: #c9a27e; }
-.state-head  { fill: #b7a99a; }
-.rl-dot { }
-.teal-dot  { fill: #7d9d9c; }
-.amber-dot { fill: #c9a27e; }
-
-/* Reward strip */
-.rl-reward-strip {
-  display: flex; align-items: center; gap: 10px;
-  margin-top: 10px; padding: 8px 12px;
-  background: rgba(125,157,156,0.07);
-  border: 1px solid rgba(125,157,156,0.18);
-  border-radius: 8px;
-  font-size: 12px; color: var(--muted);
-}
-.rl-rstrip-label { font-weight: 600; white-space: nowrap; }
-.rl-rstrip-val { color: var(--primary); font-weight: 700; font-family: monospace; }
-.rl-rstrip-sep { width: 1px; height: 16px; background: var(--edge); }
-.rl-rbar-wrap {
-  flex: 1; height: 8px; background: rgba(125,157,156,0.15);
-  border-radius: 4px; overflow: hidden;
-}
-.rl-rbar-fill {
-  height: 100%; border-radius: 4px;
-  background: linear-gradient(90deg, var(--primary), var(--secondary));
-  transition: width 0.05s linear;
-}
-.rl-rstrip-num {
-  font-weight: 700; color: var(--secondary); font-family: monospace;
-  min-width: 28px; text-align: left;
-}
-
-/* Objective box */
-.rl-obj-box {
-  display: flex; align-items: flex-start; gap: 10px;
-  background: rgba(125,157,156,0.08);
-  border: 1px solid rgba(125,157,156,0.22);
-  border-radius: 10px; padding: 12px 16px;
-  font-size: 13.5px; color: var(--text); line-height: 1.65;
-}
-.rl-obj-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
-.rl-obj-text strong { color: var(--primary); }
-.rl-eq {
-  display: inline-block;
-  font-family: 'Courier New', monospace; font-size: 12.5px;
-  color: var(--primary); background: rgba(125,157,156,0.12);
-  border-radius: 4px; padding: 1px 7px; margin-right: 4px;
-}
-
-/* ── Right column ─────────────────────────────────────────── */
-.rl-right {
-  position: absolute;
-  top: 148px; left: 52px; width: 820px;
-  display: flex; flex-direction: column; gap: 16px;
-}
-.rl-card {
-  background: rgba(250,246,240,0.85);
-  border: 1px solid var(--edge); border-radius: 12px;
+  left: 62px;
+  right: 62px;
+  top: 150px;
+  height: 500px;
+  border-radius: 32px;
+  border: 1px solid rgba(216,202,189,0.86);
+  background:
+    linear-gradient(145deg, rgba(250,246,240,0.78), rgba(241,232,222,0.60));
+  box-shadow:
+    0 26px 70px rgba(70,63,58,0.10),
+    inset 0 0 0 1px rgba(255,255,255,0.38);
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(70,63,58,0.06);
-  display: flex;
-}
-.rl-card-bar { width: 5px; flex-shrink: 0; }
-.c-teal  { background: var(--primary); }
-.c-amber { background: var(--secondary); }
-.c-muted { background: #9e8c7c; }
-
-.rl-card-inner { padding: 14px 18px; flex: 1; }
-.rl-card-head {
-  display: flex; align-items: center; gap: 8px;
-  margin-bottom: 10px;
-}
-.rl-card-icon { font-size: 16px; }
-.rl-card-name { font-size: 15px; font-weight: 700; color: var(--text); flex: 1; }
-.rl-card-en {
-  font-family: monospace; font-size: 12px; font-weight: 600;
-  color: var(--muted); background: rgba(70,63,58,0.07);
-  border-radius: 5px; padding: 2px 8px;
+  opacity: 0;
+  transform: translateY(24px);
 }
 
-/* MDP badges */
-.rl-mdp-badges {
-  display: flex; gap: 10px; margin-bottom: 5px;
-}
-.rl-badge {
-  display: flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; border-radius: 10px;
-  font-family: 'Courier New', monospace; font-size: 18px; font-weight: 700;
-  opacity: 0; transform: scale(0.4);
-}
-.b-s { background: rgba(125,157,156,0.18); color: var(--primary); border: 1.5px solid rgba(125,157,156,0.4); }
-.b-a { background: rgba(201,162,126,0.18); color: var(--secondary); border: 1.5px solid rgba(201,162,126,0.4); }
-.b-p { background: rgba(183,169,154,0.18); color: var(--accent); border: 1.5px solid rgba(183,169,154,0.4); }
-.b-r { background: rgba(125,157,156,0.12); color: var(--primary); border: 1.5px solid rgba(125,157,156,0.3); }
-.b-g { background: rgba(201,162,126,0.12); color: var(--secondary); border: 1.5px solid rgba(201,162,126,0.3); }
-
-.rl-badge-labels {
-  display: flex; gap: 10px;
-  font-size: 10px; color: var(--muted);
-}
-.rl-badge-labels span { width: 40px; text-align: center; }
-
-/* Policy card */
-.rl-pi-body { display: flex; align-items: center; gap: 20px; }
-.rl-pi-eq {
-  font-family: 'Courier New', monospace; font-size: 15px; font-weight: 600;
-  color: var(--secondary); background: rgba(201,162,126,0.1);
-  border-radius: 8px; padding: 8px 14px; white-space: nowrap;
-}
-.rl-pi-grid {
-  display: grid; grid-template-columns: repeat(3, 32px);
-  grid-template-rows: repeat(3, 32px); gap: 3px;
-  flex-shrink: 0;
-}
-.rl-pi-cell {
-  width: 32px; height: 32px; border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 13px;
+.rl-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
   opacity: 0;
 }
-.rl-pi-cell.s-normal  { background: rgba(125,157,156,0.12); color: var(--primary); font-weight: 700; }
-.rl-pi-cell.s-goal    { background: rgba(201,162,126,0.25); color: var(--secondary); font-weight: 700; font-size: 15px; }
-.rl-pi-cell.s-wall    { background: rgba(70,63,58,0.14); color: var(--muted); }
 
-/* Why RL list */
-.rl-why-list {
-  margin: 0; padding-right: 18px; list-style: none;
-  display: flex; flex-direction: column; gap: 7px;
+.rl-svg-label {
+  font-family: Vazirmatn, Tahoma, Arial;
+  font-size: 17px;
+  font-weight: 950;
 }
-.rl-why-list li {
-  font-size: 13px; color: var(--muted); line-height: 1.6;
-  padding-right: 6px; position: relative;
-}
-.rl-why-list li::before {
-  content: '✓';
-  position: absolute; right: -14px;
-  color: var(--primary); font-weight: 700;
-}
-.rl-why-list li strong { color: var(--text); }
 
-/* Bottom note */
+.rl-svg-label.teal {
+  fill: #7D9D9C;
+}
+
+.rl-svg-label.amber,
+.rl-svg-eq.amber {
+  fill: #C9A27E;
+}
+
+.rl-svg-eq {
+  font-family: Vazirmatn, Tahoma, Arial;
+  font-size: 15px;
+  font-weight: 850;
+  fill: #7D9D9C;
+}
+
+/* Nodes */
+.rl-node {
+  position: absolute;
+  width: 280px;
+  height: 170px;
+  border-radius: 28px;
+  border: 1.8px solid rgba(216,202,189,0.90);
+  background:
+    linear-gradient(145deg, rgba(250,246,240,0.92), rgba(241,232,222,0.74));
+  box-shadow:
+    0 22px 58px rgba(70,63,58,0.11),
+    inset 0 0 0 1px rgba(255,255,255,0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  z-index: 8;
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.rl-env-left {
+  left: 80px;
+  top: 155px;
+  border-color: rgba(125,157,156,0.42);
+}
+
+.rl-agent {
+  left: 50%;
+  top: 125px;
+  transform: translateX(-50%) translateY(18px);
+  width: 300px;
+  height: 220px;
+  border-radius: 34px;
+  border-color: rgba(125,157,156,0.55);
+}
+
+.rl-env-right {
+  right: 80px;
+  top: 155px;
+  border-color: rgba(201,162,126,0.46);
+}
+
+.rl-policy-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 22px;
+  background:
+    linear-gradient(145deg, #7D9D9C, #6f8f8e);
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  box-shadow:
+    0 14px 34px rgba(125,157,156,0.26),
+    inset 0 0 0 1px rgba(255,255,255,0.22);
+}
+
+.rl-policy-icon svg {
+  width: 48px;
+  height: 48px;
+}
+
+.rl-node-kicker {
+  color: #B7A99A;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.rl-node-title {
+  color: #463F3A;
+  font-size: 24px;
+  font-weight: 1000;
+  line-height: 1.2;
+}
+
+.rl-node-sub {
+  color: #6B625B;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  max-width: 230px;
+  opacity: 0.82;
+}
+
+.rl-node-eq {
+  margin-top: 3px;
+  color: #7D9D9C;
+  font-size: 19px;
+  font-weight: 950;
+}
+
+/* Sensor rows */
+.rl-sensor-row {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  z-index: 7;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.rl-sensors-left {
+  left: 72px;
+  bottom: 34px;
+  width: 300px;
+}
+
+.rl-sensors-right {
+  right: 72px;
+  bottom: 34px;
+  width: 300px;
+}
+
+.rl-sensor-card {
+  height: 74px;
+  border-radius: 18px;
+  border: 1px solid rgba(216,202,189,0.78);
+  background: rgba(250,246,240,0.70);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #6B625B;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.rl-sensor-card.mini {
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 0 8px;
+}
+
+.rl-sensor-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke: #7D9D9C;
+  stroke-width: 1.8;
+  fill: none;
+}
+
+.rl-sensor-icon.enc svg circle:nth-child(2) {
+  fill: #7D9D9C;
+}
+
+/* Map strip */
+.rl-map-strip {
+  position: absolute;
+  left: 62px;
+  right: 62px;
+  bottom: 92px;
+  height: 78px;
+  border-radius: 26px;
+  border: 1px solid rgba(216,202,189,0.84);
+  background:
+    linear-gradient(90deg, rgba(125,157,156,0.11), rgba(201,162,126,0.10));
+  box-shadow:
+    0 16px 44px rgba(70,63,58,0.08),
+    inset 0 0 0 1px rgba(255,255,255,0.36);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.rl-map-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-left: 1px solid rgba(216,202,189,0.50);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.rl-map-item:last-child {
+  border-left: none;
+}
+
+.rl-map-item span {
+  color: #B7A99A;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.rl-map-item strong {
+  color: #463F3A;
+  font-size: 16px;
+  font-weight: 950;
+}
+
+/* Bottom */
 .rl-bottom {
-  position: absolute; bottom: 28px; left: 52px; right: 52px;
-  text-align: center; font-size: 13.5px; color: var(--muted);
-  background: rgba(232,221,210,0.35); border: 1px solid var(--edge);
-  border-radius: 8px; padding: 10px 20px;
+  position: absolute;
+  left: 62px;
+  right: 62px;
+  bottom: 28px;
+  height: 50px;
+  border-radius: 18px;
+  border: 1px solid rgba(216,202,189,0.78);
+  background: rgba(250,246,240,0.66);
+  color: #6B625B;
+  font-size: 14px;
+  font-weight: 720;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(14px);
 }
-.rl-bottom strong { color: var(--text); }
+
+.rl-bottom strong {
+  color: #463F3A;
+}
+
+.rl-click-hint {
+  position: absolute;
+  left: 72px;
+  bottom: 146px;
+  color: rgba(70,63,58,0.34);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  opacity: 0;
+}
 </style>
 `;
 
-// ── State ──────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Animation
+// Step 0: header + core loop
+// Step 1: sensors + updated observation context
+// Step 2: mapping strip + connection to SAC/LSTM
+// ─────────────────────────────────────────────────────────────────────────────
+
 let _step = 0;
 
-// ── animate(): auto-run on slide entry (header only) ──────────────────────────
 export function animate(slide) {
   const gsap = window.gsap;
-  if (!gsap) return;
+  if (!gsap || !slide) return;
 
   _step = 0;
-
-  // Kill any lingering tweens
   gsap.killTweensOf(slide.querySelectorAll('*'));
 
-  // Reset everything
-  const toHide = slide.querySelectorAll(
-    '#rl-left, #rl-loop-card, #rl-agent, #rl-env, ' +
-    '#rl-action-path, #rl-action-head, #rl-action-label, ' +
-    '#rl-reward-path, #rl-reward-head, #rl-reward-label, ' +
-    '#rl-state-path, #rl-state-head, #rl-state-label, ' +
-    '#rl-dot-a, #rl-dot-r, #rl-reward-strip, #rl-obj-box, ' +
-    '#rl-card-mdp, #rl-card-pi, #rl-card-why, #rl-bottom'
-  );
-  gsap.set(toHide, { opacity: 0 });
-  gsap.set('#rl-card-mdp, #rl-card-pi, #rl-card-why', { x: -28 });
-  gsap.set('#rl-obj-box', { y: 14 });
-  gsap.set('#rl-bottom', { y: 8 });
-  gsap.set(slide.querySelectorAll('.rl-badge'), { opacity: 0, scale: 0.4 });
-  gsap.set(slide.querySelectorAll('.rl-pi-cell'), { opacity: 0, scale: 0.5 });
-  gsap.set(slide.querySelectorAll('#rl-why-list li'), { opacity: 0, x: -12 });
-  gsap.set(slide.querySelector('#rl-action-path'), { strokeDashoffset: 340 });
-  gsap.set(slide.querySelector('#rl-reward-path'), { strokeDashoffset: 320 });
-  gsap.set(slide.querySelector('#rl-state-path'),  { opacity: 0 });
-  gsap.set(slide.querySelector('#rl-rbar-fill'),    { width: '0%' });
-  gsap.set(slide.querySelector('#rl-rule'),          { width: 0 });
+  const q = sel => slide.querySelector(sel);
+  const qa = sel => [...slide.querySelectorAll(sel)];
 
-  // Build policy grid
-  _buildPolicyGrid(slide);
+  gsap.set(q('#rl-header'), { opacity: 0, y: -18 });
+  gsap.set(q('#rl-stage'), { opacity: 0, y: 24 });
+  gsap.set(q('.rl-lines'), { opacity: 0 });
 
-  // Header auto-animates
-  const hdr = slide.querySelector('#rl-hdr');
-  gsap.set(hdr, { opacity: 0, y: -12 });
+  gsap.set(q('#rl-env-left'), { opacity: 0, y: 18 });
+  gsap.set(q('#rl-agent'), { opacity: 0, xPercent: -50, y: 18 });
+  gsap.set(q('#rl-env-right'), { opacity: 0, y: 18 });
 
-  const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
-  tl.to(hdr,  { opacity: 1, y: 0, duration: 0.55 }, 0.1)
-    .to(slide.querySelector('#rl-rule'), { width: '100%', duration: 0.7, ease: 'power3.out' }, 0.35)
-    .to(slide.querySelector('.rl-left'),      { opacity: 1, duration: 0.01 }, 0.6)
-    .to(slide.querySelector('#rl-loop-card'), { opacity: 1, duration: 0.5  }, 0.65);
+  gsap.set(q('#rl-sensors-left'), { opacity: 0, y: 16 });
+  gsap.set(q('#rl-sensors-right'), { opacity: 0, y: 16 });
+
+  gsap.set(q('#rl-map-strip'), { opacity: 0, y: 18 });
+  gsap.set(qa('.rl-map-item'), { opacity: 0, y: 12 });
+
+  gsap.set(q('#rl-bottom'), { opacity: 0, y: 14 });
+  gsap.set(q('#rl-click-hint'), { opacity: 0 });
+
+  gsap.to(q('#rl-obs-path'), {
+    strokeDashoffset: -38,
+    duration: 2.6,
+    ease: 'none',
+    repeat: -1
+  });
+
+  gsap.to(q('#rl-action-path'), {
+    strokeDashoffset: -38,
+    duration: 2.6,
+    ease: 'none',
+    repeat: -1
+  });
+
+  gsap.to(q('#rl-reward-path'), {
+    strokeDashoffset: -38,
+    duration: 3.1,
+    ease: 'none',
+    repeat: -1
+  });
+
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+  tl.to(q('#rl-header'), {
+    opacity: 1,
+    y: 0,
+    duration: 0.55
+  }, 0.1);
+
+  tl.to(q('#rl-stage'), {
+    opacity: 1,
+    y: 0,
+    duration: 0.60
+  }, 0.36);
+
+  tl.to(q('#rl-env-left'), {
+    opacity: 1,
+    y: 0,
+    duration: 0.44
+  }, 0.70);
+
+  tl.to(q('#rl-agent'), {
+    opacity: 1,
+    y: 0,
+    duration: 0.50,
+    ease: 'back.out(1.55)'
+  }, 0.86);
+
+  tl.to(q('#rl-env-right'), {
+    opacity: 1,
+    y: 0,
+    duration: 0.44
+  }, 1.06);
+
+  /* arrows appear only after the blocks */
+  tl.to(q('.rl-lines'), {
+    opacity: 1,
+    duration: 0.55,
+    ease: 'power3.out'
+  }, 1.42);
+
+  tl.to(q('#rl-click-hint'), {
+    opacity: 1,
+    duration: 0.35
+  }, 1.75);
 }
 
-// ── onClick(): step-by-step reveal ────────────────────────────────────────────
 export function onClick(slide) {
   const gsap = window.gsap;
-  if (!gsap) return false;
+  if (!gsap || !slide) return false;
+
+  const q = sel => slide.querySelector(sel);
+  const qa = sel => [...slide.querySelectorAll(sel)];
 
   _step++;
 
-  switch (_step) {
+  // Step 1 — reveal sensors and updated observation context
+  if (_step === 1) {
+    gsap.to(q('#rl-sensors-left'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.46,
+      ease: 'power3.out'
+    });
 
-    // ── Step 1: Agent + Environment boxes pop in ───────────────────────────
-    case 1: {
-      gsap.fromTo('#rl-agent',
-        { opacity: 0, scale: 0.7 },
-        { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' }
-      );
-      gsap.fromTo('#rl-env',
-        { opacity: 0, scale: 0.7 },
-        { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)', delay: 0.12 }
-      );
-      return true;
-    }
+    gsap.to(q('#rl-sensors-right'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.46,
+      delay: 0.12,
+      ease: 'power3.out'
+    });
 
-    // ── Step 2: Action arrow draws itself ──────────────────────────────────
-    case 2: {
-      const tl = gsap.timeline();
-      tl.to(slide.querySelector('#rl-action-path'),
-        { strokeDashoffset: 0, duration: 0.75, ease: 'power2.inOut' }
-      )
-      .to('#rl-action-head',  { opacity: 1, duration: 0.2 }, '-=0.05')
-      .to('#rl-action-label', { opacity: 1, duration: 0.3, y: 0 }, '-=0.1');
-      return true;
-    }
-
-    // ── Step 3: Reward arrow draws itself ──────────────────────────────────
-    case 3: {
-      const tl = gsap.timeline();
-      tl.to(slide.querySelector('#rl-reward-path'),
-        { strokeDashoffset: 0, duration: 0.75, ease: 'power2.inOut' }
-      )
-      .to('#rl-reward-head',  { opacity: 1, duration: 0.2 }, '-=0.05')
-      .to('#rl-reward-label', { opacity: 1, duration: 0.3 }, '-=0.1');
-      return true;
-    }
-
-    // ── Step 4: State arrow + pulse dots + reward counter + objective ──────
-    case 4: {
-      const tl = gsap.timeline();
-
-      // State arrow fade in (dashed — no dashoffset trick needed)
-      tl.to(slide.querySelector('#rl-state-path'), { opacity: 1, duration: 0.5 })
-        .to('#rl-state-head',  { opacity: 1, duration: 0.2 }, '-=0.2')
-        .to('#rl-state-label', { opacity: 1, duration: 0.3 }, '-=0.1')
-
-      // Reward strip appears
-        .to('#rl-reward-strip', { opacity: 1, duration: 0.4 }, '-=0.1')
-
-      // Pulse dots appear and start looping
-        .to('#rl-dot-a', { opacity: 1, duration: 0.25 }, '-=0.2')
-        .to('#rl-dot-r', { opacity: 1, duration: 0.25 }, '-=0.15')
-
-      // Objective box slides up
-        .to('#rl-obj-box', { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '-=0.1');
-
-      // Animate the reward bar and step counter
-      tl.call(() => {
-        _animateRewardCounter(slide);
-        _startPulseDots(slide);
-      }, [], 0.5);
-
-      return true;
-    }
-
-    // ── Step 5: MDP card + badge stagger ──────────────────────────────────
-    case 5: {
-      const tl = gsap.timeline();
-      tl.to('#rl-card-mdp', { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' })
-        .to(slide.querySelectorAll('.rl-badge'), {
-          opacity: 1, scale: 1,
-          duration: 0.38, ease: 'back.out(2.5)',
-          stagger: 0.09,
-        }, '-=0.1');
-      return true;
-    }
-
-    // ── Step 6: Policy card + gridworld stagger ────────────────────────────
-    case 6: {
-      const tl = gsap.timeline();
-      tl.to('#rl-card-pi', { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' })
-        .to(slide.querySelectorAll('.rl-pi-cell'), {
-          opacity: 1, scale: 1,
-          duration: 0.28, ease: 'back.out(1.8)',
-          stagger: 0.055,
-        }, '-=0.1');
-      return true;
-    }
-
-    // ── Step 7: Why RL card + list items stagger + bottom note ────────────
-    case 7: {
-      const tl = gsap.timeline();
-      tl.to('#rl-card-why', { opacity: 1, x: 0, duration: 0.5, ease: 'power2.out' })
-        .to(slide.querySelectorAll('#rl-why-list li'), {
-          opacity: 1, x: 0,
-          duration: 0.38, stagger: 0.14, ease: 'power2.out',
-        }, '-=0.05')
-        .to('#rl-bottom', { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.1');
-      return true;
-    }
-
-    // ── Done: let the slide advance ────────────────────────────────────────
-    default:
-      return false;
+    return true;
   }
-}
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+  // Step 2 — reveal mapping and connection to algorithm
+  if (_step === 2) {
+    gsap.to(q('#rl-map-strip'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.48,
+      ease: 'power3.out'
+    });
 
-function _buildPolicyGrid(slide) {
-  // 3×3 gridworld: row-major, arrows show optimal policy toward bottom-right goal
-  const cells = [
-    { cls: 's-normal', txt: '→' },
-    { cls: 's-normal', txt: '→' },
-    { cls: 's-wall',   txt: '▪' },
-    { cls: 's-normal', txt: '↓' },
-    { cls: 's-normal', txt: '→' },
-    { cls: 's-normal', txt: '↓' },
-    { cls: 's-normal', txt: '→' },
-    { cls: 's-normal', txt: '→' },
-    { cls: 's-goal',   txt: '★' },
-  ];
-  const grid = slide.querySelector('#rl-pi-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  cells.forEach(c => {
-    const div = document.createElement('div');
-    div.className = `rl-pi-cell ${c.cls}`;
-    div.textContent = c.txt;
-    grid.appendChild(div);
-  });
-}
+    gsap.to(qa('.rl-map-item'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.36,
+      stagger: 0.07,
+      delay: 0.14,
+      ease: 'power3.out'
+    });
 
-function _animateRewardCounter(slide) {
-  const gsap = window.gsap;
-  const barFill = slide.querySelector('#rl-rbar-fill');
-  const numEl   = slide.querySelector('#rl-rstrip-num');
-  const stepEl  = slide.querySelector('#rl-step-val');
+    gsap.to(q('#rl-bottom'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.42,
+      delay: 0.34,
+      ease: 'power3.out'
+    });
 
-  if (!barFill || !numEl || !stepEl) return;
+    gsap.to(q('#rl-click-hint'), {
+      opacity: 0,
+      duration: 0.25
+    });
 
-  const obj = { val: 0, step: 0 };
-  gsap.to(obj, {
-    val: 87, step: 12,
-    duration: 3.5,
-    ease: 'power1.out',
-    repeat: -1,
-    repeatDelay: 1.2,
-    yoyo: true,
-    onUpdate: () => {
-      const v = Math.round(obj.val);
-      const s = Math.round(obj.step);
-      numEl.textContent   = v;
-      stepEl.textContent  = `t = ${s}`;
-      barFill.style.width = `${Math.min(100, v)}%`;
-    },
-  });
-}
+    return true;
+  }
 
-function _startPulseDots(slide) {
-  const gsap  = window.gsap;
-  const dotA  = slide.querySelector('#rl-dot-a');
-  const dotR  = slide.querySelector('#rl-dot-r');
-
-  if (!dotA || !dotR) return;
-
-  // Action dot: pulses between agent and env (approximate mid-path)
-  gsap.to(dotA, {
-    motionPath: {
-      path: slide.querySelector('#rl-action-path'),
-      align: slide.querySelector('#rl-action-path'),
-      autoRotate: false,
-      start: 0, end: 1,
-    },
-    duration: 1.5, ease: 'sine.inOut',
-    repeat: -1, repeatDelay: 0.8,
-  });
-
-  // Reward dot: pulses back from env to agent
-  gsap.to(dotR, {
-    motionPath: {
-      path: slide.querySelector('#rl-reward-path'),
-      align: slide.querySelector('#rl-reward-path'),
-      autoRotate: false,
-      start: 0, end: 1,
-    },
-    duration: 1.5, ease: 'sine.inOut',
-    repeat: -1, repeatDelay: 0.8,
-    delay: 0.75,
-  });
+  return false;
 }

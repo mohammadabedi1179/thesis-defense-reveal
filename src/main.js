@@ -3,7 +3,7 @@ import 'reveal.js/dist/reveal.css';
 import gsap from 'gsap';
 
 import './shared.css';
-import { preloadCinematicScene, playCinematic, playCinematic2, playCinematic3, exitCinematic } from './scooter-scene.js';
+import { preloadCinematicScene, playCinematic, playCinematic2, playCinematic3, playCinematic4, exitCinematic, hideMontageOverlays } from './scooter-scene.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SLIDE REGISTRY — explicit imports, zero magic
@@ -15,7 +15,17 @@ import * as Slide03 from './slides/03-introduction/slide.js';
 import * as Slide04 from './slides/04-research-gap/slide.js';
 import * as Slide05 from './slides/05-objectives/slide.js';
 import * as Slide06 from './slides/06-rl-background/slide.js';
-import * as Slide07 from './slides/07-sac-lstm-why/slide.js';
+import * as Slide07 from './slides/07-architecture/slide.js';
+import * as Slide08 from './slides/08-simulation-training/slide.js';
+import * as Slide09 from './slides/09-observation/slide.js';
+import * as Slide10 from './slides/10-LSTM-SAC/slide.js';
+import * as Slide11 from './slides/11-safety-shield/slide.js';
+import * as Slide12 from './slides/12-training-procedure/slide.js';
+import * as Slide13 from './slides/13-training-results/slide.js';
+import * as Slide14 from './slides/14-evaluation-comparison/slide.js';
+import * as Slide15 from './slides/15-practical-system-architecture/slide.js';
+import * as Slide16 from './slides/16-real-observation-pipeline/slide.js';
+
 
 import Config01 from './slides/01-title/config.json';
 import Config02 from './slides/02-agenda/config.json';
@@ -23,7 +33,16 @@ import Config03 from './slides/03-introduction/config.json';
 import Config04 from './slides/04-research-gap/config.json';
 import Config05 from './slides/05-objectives/config.json';
 import Config06 from './slides/06-rl-background/config.json';
-import Config07 from './slides/07-sac-lstm-why/config.json';
+import Config07 from './slides/07-architecture/config.json';
+import Config08 from './slides/08-simulation-training/config.json';
+import Config09 from './slides/09-observation/config.json';
+import Config10 from './slides/10-LSTM-SAC/config.json';
+import Config11 from './slides/11-safety-shield/config.json';
+import Config12 from './slides/12-training-procedure/config.json';
+import Config13 from './slides/13-training-results/config.json';
+import Config14 from './slides/14-evaluation-comparison/config.json';
+import Config15 from './slides/15-practical-system-architecture/config.json';
+import Config16 from './slides/16-real-observation-pipeline/config.json';
 
 const SLIDES = [
   { config: Config01, ...Slide01 },
@@ -33,6 +52,16 @@ const SLIDES = [
   { config: Config05, ...Slide05 },
   { config: Config06, ...Slide06 },
   { config: Config07, ...Slide07 },
+  { config: Config08, ...Slide08 },
+  { config: Config09, ...Slide09 },
+  { config: Config10, ...Slide10 },
+  { config: Config11, ...Slide11 },
+  { config: Config12, ...Slide12 },
+  { config: Config13, ...Slide13 },
+  { config: Config14, ...Slide14 },
+  { config: Config15, ...Slide15 },
+  { config: Config16, ...Slide16 },
+
 ];
 
 // state → full slide module
@@ -58,6 +87,7 @@ const deck = new Reveal({
   progress: false,
   center: false,
   keyboard: false,
+  touch: false,
   transition: 'none',
   backgroundTransition: 'none',
   width: 1600,
@@ -81,6 +111,12 @@ const STATES = {
 
 let appState = STATES.SLIDE;
 let blocked  = false;
+
+// How long to sit in POV mode after the checkpoint number reveal before
+// automatically continuing to the next slide (presenter can still click/Space
+// to skip ahead sooner — see handleAdvance()).
+const POV_AUTO_ADVANCE_MS = 2200;
+let povAutoAdvanceTimer = null;
 
 // Preload the cinematic scene while slide 1 is visible.
 // This is the important part.
@@ -149,6 +185,12 @@ async function runCinematicTransition() {
 
       const s2 = deck.getCurrentSlide();
       moduleMap[s2?.dataset?.state]?.animate?.(s2);
+
+      // Auto-advance to the slide after a short beat — presenter can still
+      // click/press space to skip ahead sooner via the normal handleAdvance path.
+      povAutoAdvanceTimer = setTimeout(() => {
+        if (appState === STATES.POV) exitPOVMode();
+      }, POV_AUTO_ADVANCE_MS);
     },
   });
 }
@@ -158,6 +200,7 @@ function goToHtmlSlide(index) {
   appState = STATES.PLAYING;
 
   document.documentElement.classList.remove('pov-mode');
+  hideMontageOverlays();
 
   const canvas = document.getElementById('cinematic-canvas');
   if (canvas) {
@@ -292,8 +335,43 @@ async function runCinematicTransition3() {
   });
 }
 
+async function runCinematicTransition4() {
+  if (blocked) return;
+
+  blocked  = true;
+  appState = STATES.PLAYING;
+
+  await startCinematicPreload();
+
+  const s7 = deck.getCurrentSlide();
+  await new Promise(res =>
+    gsap.to(s7, {
+      scale: 1.06, opacity: 0, duration: 0.55, ease: 'power2.in', onComplete: res,
+    })
+  );
+
+  await playCinematic4({
+    onPOVReady: () => {
+      deck.next();
+
+      gsap.set(s7, { opacity: 1, scale: 1, clearProps: 'transform' });
+
+      const s8 = deck.getCurrentSlide();
+      if (s8) {
+        gsap.set(s8, { opacity: 1, scale: 1, visibility: 'visible' });
+        moduleMap[s8?.dataset?.state]?.animate?.(s8);
+      }
+
+      appState = STATES.SLIDE;
+      blocked  = false;
+    },
+  });
+}
+
 async function exitPOVMode() {
   if (blocked) return;
+
+  clearTimeout(povAutoAdvanceTimer);
 
   blocked = true;
   appState = STATES.EXITING;
@@ -374,6 +452,10 @@ async function handleAdvance() {
       // Slide 5 → cinematic → Slide 6 (RL background)
       runCinematicTransition3();
 
+    } else if (h === 6) {
+      // Slide 7 → cinematic → Slide 8 (simulation & training)
+      runCinematicTransition4();
+
     } else {
       deck.next();
     }
@@ -442,6 +524,88 @@ document.addEventListener('click', e => {
   if (e.target.id === 'cinematic-canvas' && appState === STATES.PLAYING) return;
   handleAdvance();
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Slide navigator tile
+// ─────────────────────────────────────────────────────────────────────────────
+const navToggle   = document.getElementById('slide-nav-toggle');
+const navBackdrop = document.getElementById('slide-nav-backdrop');
+const navPanel    = document.getElementById('slide-nav-panel');
+const navList     = document.getElementById('slide-nav-list');
+
+// A couple of slides don't set a "title" in their config.json — fall back to
+// something readable rather than leaving the row blank.
+const FALLBACK_TITLES = {
+  'rl-background': 'مبانی یادگیری تقویتی',
+  'sac-lstm-why':   'چرا LSTM-SAC؟',
+};
+
+SLIDES.forEach((s, i) => {
+  const li = document.createElement('li');
+  li.className = 'slide-nav-item';
+  li.dataset.index = String(i);
+
+  const order = document.createElement('span');
+  order.className = 'slide-nav-order';
+  order.textContent = String(i + 1);
+
+  const title = document.createElement('span');
+  title.className = 'slide-nav-title';
+  title.textContent = s.config.title || FALLBACK_TITLES[s.config.state] || s.config.state;
+
+  li.append(order, title);
+
+  li.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (blocked) return;   // mid-transition — ignore rather than fight the state machine
+    closeNavPanel();
+    goToHtmlSlide(i);
+  });
+
+  navList.appendChild(li);
+});
+
+function updateNavHighlight() {
+  const currentIndex = deck.getIndices().h;
+  navList.querySelectorAll('.slide-nav-item').forEach(li => {
+    li.classList.toggle('is-current', Number(li.dataset.index) === currentIndex);
+  });
+}
+
+function openNavPanel() {
+  updateNavHighlight();
+  navToggle.classList.add('is-open');
+  navBackdrop.classList.add('is-open');
+  navPanel.classList.add('is-open');
+}
+
+function closeNavPanel() {
+  navToggle.classList.remove('is-open');
+  navBackdrop.classList.remove('is-open');
+  navPanel.classList.remove('is-open');
+}
+
+navToggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (navPanel.classList.contains('is-open')) {
+    closeNavPanel();
+  } else {
+    openNavPanel();
+  }
+});
+
+navBackdrop.addEventListener('click', (e) => {
+  e.stopPropagation();
+  closeNavPanel();
+});
+
+navPanel.addEventListener('click', (e) => e.stopPropagation());
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') closeNavPanel();
+});
+
+deck.on('slidechanged', updateNavHighlight);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reveal lifecycle

@@ -40,6 +40,21 @@
       <div class="slides" id="slides-container"></div>
     </div>
 
+    <!-- Slide navigator: tile button + slide-out list -->
+    <button id="slide-nav-toggle" type="button" aria-label="فهرست اسلایدها" title="فهرست اسلایدها">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.4"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1.4"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1.4"></rect>
+        <rect x="14" y="14" width="7" height="7" rx="1.4"></rect>
+      </svg>
+    </button>
+    <div id="slide-nav-backdrop"></div>
+    <div id="slide-nav-panel" dir="rtl">
+      <div class="slide-nav-header">فهرست اسلایدها</div>
+      <ul id="slide-nav-list"></ul>
+    </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

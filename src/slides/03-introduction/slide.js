@@ -39,7 +39,8 @@ export const html = /* html */`
   <div class="intro-header" dir="rtl" style="opacity:0">
     <span class="intro-eyebrow">۰۳ / مقدمه و بیان مسئله</span>
     <h2 class="intro-title">ناوبری خودران در محیط‌های دینامیکی</h2>
-    <p class="intro-sub">اسکوتر برقی باید در محیط داخلی بدون GPS، میان موانع ثابت و متحرک، مسیر ایمن و کارآمدی به هدف بیابد.</p>
+    <p class="intro-sub">حرکت ایمن به سمت هدف، بدون GPS و در حضور موانع</p>
+    <div class="intro-keywords" style="margin-top:12px; display:inline-flex; gap:14px; align-items:center; padding:8px 16px; border-radius:999px; border:1px solid rgba(216,202,189,0.78); background:rgba(250,246,240,0.62); color:#7D9D9C; font-size:18px; font-weight:850; letter-spacing:0.02em;">ایمن • روان • قابل‌اجرا</div>
   </div>
 
   <!-- Scenario diagram -->
@@ -81,7 +82,7 @@ export const html = /* html */`
         <line x1="4" y1="560" x2="1460" y2="560"/>
       </g>
 
-      <!-- Navigation path (hidden until step 4) -->
+      <!-- Navigation path (hidden until final reveal) -->
       <path class="nav-path" opacity="0"
             d="M 127 582
                C 250 508, 380 452, 510 400
@@ -146,14 +147,9 @@ export const html = /* html */`
         </g>
       </g>
 
-      <!-- MOVING OBSTACLES (hidden → step 3)
-          Outer .mo keeps fixed map position.
-          Inner .mo-motion moves across the path.
-          Inner .mo-body handles spawn scale.
-      -->
+      <!-- MOVING OBSTACLES (hidden → step 3) -->
       <g class="moving-obs-group" opacity="0">
 
-        <!-- MO1: fixed spawn position between scooter and goal -->
         <g class="mo mo1" transform="translate(490, 508)">
           <g class="mo-motion">
             <g class="mo-body">
@@ -169,7 +165,6 @@ export const html = /* html */`
           </g>
         </g>
 
-        <!-- MO2: fixed spawn position between scooter and goal -->
         <g class="mo mo2" transform="translate(820, 372)">
           <g class="mo-motion">
             <g class="mo-body">
@@ -185,7 +180,6 @@ export const html = /* html */`
           </g>
         </g>
 
-        <!-- MO3: fixed spawn position between scooter and goal -->
         <g class="mo mo3" transform="translate(1185, 238)">
           <g class="mo-motion">
             <g class="mo-body">
@@ -206,7 +200,7 @@ export const html = /* html */`
     </svg>
   </div>
 
-  <!-- Callouts — appear when comet reaches goal (step 4 onComplete) -->
+  <!-- Callouts — appear when comet reaches goal -->
   <div class="intro-callout ic-obstacles" style="opacity:0" dir="rtl">
     <svg class="ic-icon" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
       <circle cx="9" cy="10" r="6" fill="none" stroke="#B7A99A" stroke-width="1.8"/>
@@ -215,8 +209,8 @@ export const html = /* html */`
       <rect x="15" y="13" width="10" height="8" rx="3" fill="none" stroke="#C9A27E" stroke-width="1.4"/>
     </svg>
     <div class="ic-body">
-      <div class="ic-title">موانع دینامیک</div>
-      <div class="ic-sub">حضور ۲ تا ۱۵ عابر پیاده با مسیر غیرقابل پیش‌بینی</div>
+      <div class="ic-title">موانع متحرک</div>
+      <div class="ic-sub">مسیر نامطمئن</div>
     </div>
   </div>
 
@@ -228,8 +222,8 @@ export const html = /* html */`
       <circle cx="14" cy="14" r="2.5" fill="#7D9D9C"/>
     </svg>
     <div class="ic-body">
-      <div class="ic-title">تصمیم‌گیری آنی</div>
-      <div class="ic-sub">بازبرنامه‌ریزی مسیر در هر ۱۰۰ میلی‌ثانیه</div>
+      <div class="ic-title">فرمان برخط</div>
+      <div class="ic-sub">سرعت خطی و زاویه‌ای</div>
     </div>
   </div>
 
@@ -241,8 +235,8 @@ export const html = /* html */`
             fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <div class="ic-body">
-      <div class="ic-title">الزامات ایمنی</div>
-      <div class="ic-sub">صفر برخورد همزمان با بیشینه کارایی مسیریابی</div>
+      <div class="ic-title">ادراک نویزی</div>
+      <div class="ic-sub">دوربین و حسگر محلی</div>
     </div>
   </div>
 
@@ -254,8 +248,8 @@ export const html = /* html */`
       <line x1="4" y1="4" x2="24" y2="24" stroke="#C9A27E" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
     <div class="ic-body">
-      <div class="ic-title">محیط بدون GPS</div>
-      <div class="ic-sub">ناوبری صرفاً بر پایه داده‌های حسگری محلی</div>
+      <div class="ic-title">دینامیک اسکوتر</div>
+      <div class="ic-sub">اینرسی و تأخیر پاسخ</div>
     </div>
   </div>
 
@@ -286,6 +280,7 @@ function step0_initial(slide) {
     filter: 'blur(6px)',
     transformOrigin: 'center center'
   });
+
   // Reset moving obstacle positions
   slide.querySelectorAll('.mo-motion').forEach(m => gsap.set(m, { x: 0, y: 0 }));
   slide.querySelectorAll('.mo-body').forEach(m => gsap.set(m, { opacity: 0, scale: 0 }));
@@ -385,8 +380,6 @@ function step3_movingObs(slide) {
 function showFinalCallouts(slide) {
   const callouts = slide.querySelectorAll('.intro-callout');
 
-  console.log('[Slide 3] Final callouts found:', callouts.length);
-
   if (!callouts.length) return;
 
   gsap.killTweensOf(callouts);
@@ -415,6 +408,7 @@ function showFinalCallouts(slide) {
     overwrite: true
   });
 }
+
 function step4_path(slide) {
   const path = slide.querySelector('.nav-path');
   if (!path) return;
@@ -513,7 +507,6 @@ function step4_path(slide) {
         duration: 0.24
       });
 
-      // IMPORTANT:
       // Convert the temporary draw-path into a normal persistent dashed path.
       gsap.set(path, {
         attr: { opacity: 0.82 },
@@ -575,7 +568,8 @@ function step4_path(slide) {
 
 export function animate(slide) {
   _step = 0;
-  _moTweens.forEach(t => t.kill()); _moTweens = [];
+  _moTweens.forEach(t => t.kill());
+  _moTweens = [];
   step0_initial(slide);
 }
 
@@ -583,9 +577,30 @@ export function animate(slide) {
 // Returns false → main.js calls deck.next()
 export function onClick(slide) {
   _step++;
-  if (_step === 1) { step1_goal(slide);      return true; }   // goal appears
-  if (_step === 2) { step2_staticObs(slide); return true; }   // static obstacles
-  if (_step === 3) { step3_movingObs(slide); return true; }   // moving obstacles
-  if (_step === 4) { step4_path(slide);      return true; }   // path + callouts on arrival
-  return false;   // 5th click → advance to slide 4
+
+  // Click 1: show the target.
+  if (_step === 1) {
+    step1_goal(slide);
+    return true;
+  }
+
+  // Click 2: show both static and moving obstacles.
+  // This keeps the intro slide fast and avoids over-clicking during the defense.
+  if (_step === 2) {
+    step2_staticObs(slide);
+    gsap.delayedCall(0.45, () => step3_movingObs(slide));
+    return true;
+  }
+
+  // Click 3: draw the route and reveal the four keyword callouts.
+  if (_step === 3) {
+    const movingGroup = slide.querySelector('.moving-obs-group');
+    if (movingGroup && Number(gsap.getProperty(movingGroup, 'opacity')) < 0.1) {
+      step3_movingObs(slide);
+    }
+    step4_path(slide);
+    return true;
+  }
+
+  return false;   // 4th click → advance to slide 4
 }

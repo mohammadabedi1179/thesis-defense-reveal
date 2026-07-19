@@ -73,13 +73,16 @@ export function initScooterScene() {
     gltf => {
       const model = gltf.scene;
       const box   = new THREE.Box3().setFromObject(model);
-      const center = box.getCenter(new THREE.Vector3());
       const size   = box.getSize(new THREE.Vector3());
-      model.position.sub(center);
       model.scale.setScalar(2.85 / Math.max(size.x, size.y, size.z));
-      model.traverse(c => { if (c.isMesh && c.material) c.material.needsUpdate = true; });
       model.rotation.x = Math.PI;
       model.rotation.y = -0.55;
+      // Recompute the box AFTER scale AND rotation — rotation pivots around the
+      // model's own local origin, not its bbox center, so centering with a
+      // pre-rotation box leaves it off-center once rotated.
+      const finalBox = new THREE.Box3().setFromObject(model);
+      model.position.sub(finalBox.getCenter(new THREE.Vector3()));
+      model.traverse(c => { if (c.isMesh && c.material) c.material.needsUpdate = true; });
       modelGroup.add(model);
       if (loadingEl) loadingEl.style.display = 'none';
     },
@@ -136,13 +139,18 @@ const WAYPOINTS = [
   new THREE.Vector3( 29, 0,  -8),   // 8 ─ sharp LEFT bend  ←
   new THREE.Vector3( 34, 0,  -6),   // 9 ─ straightening out
   new THREE.Vector3( 39, 0,   0),   // 10 ─ AI checkpoint  ★
+  new THREE.Vector3( 43, 0,   6),   // 11 ─ curving up after the AI checkpoint
+  new THREE.Vector3( 48, 0,   4),   // 12
+  new THREE.Vector3( 52, 0,  -2),   // 13 ─ gentle bend back
+  new THREE.Vector3( 56, 0,   0),   // 14 ─ SIMULATION checkpoint  ★
 ];
 
 // Waypoint indices that receive visible checkpoint rings
-const CHECKPOINT_WP_INDICES = [4, 6, 10];
+const CHECKPOINT_WP_INDICES = [4, 6, 10, 14];
 const QUESTION_WP_INDEX     = 4;    // which WAYPOINTS entry has the ? symbol
 const MAGNIFIER_WP_INDEX    = 6;    // which WAYPOINTS entry has the magnifier/book symbol
 const AI_WP_INDEX           = 10;   // which WAYPOINTS entry has the AI/brain checkpoint
+const SIMULATION_WP_INDEX   = 14;   // which WAYPOINTS entry has the simulation/monitor checkpoint
 
 // Overview camera — elevated and slightly behind the path for the reveal shot
 const OV_POS  = new THREE.Vector3(12, 24, 32);
@@ -160,9 +168,19 @@ let cMagnifierSprite = null;  // Sprite: magnifier on book
 let cSlideNum4Sprite = null;  // Sprite: "4"
 let cAISprite        = null;  // Sprite: AI neural network symbol
 let cSlideNum6Sprite = null;  // Sprite: "6"
+let cSimulationSprite = null; // Sprite: simulation monitor symbol
+let cSlideNum8Sprite  = null; // Sprite: "8"
 let cGoalLight       = null;  // PointLight at path end
 let cScooterT        = 0;
 let cScooterForward  = new THREE.Vector3(1, 0, 0);
+
+// Extra yaw applied on top of the path-tangent heading, radians. Math.PI = model
+// visually drives backward along the path. Live-tune from the browser console:
+// window.setScooterHeadingOffset(Math.PI)  — no rebuild needed.
+let SCOOTER_HEADING_OFFSET = Math.PI;
+if (typeof window !== 'undefined') {
+  window.setScooterHeadingOffset = (rad) => { SCOOTER_HEADING_OFFSET = rad; };
+}
 let cCameraMode      = 'OVERVIEW'; // OVERVIEW | FOLLOW | POV
 let cReady           = false;
 let cReadyPromise    = null;
@@ -288,6 +306,9 @@ export function initCinematicScene() {
     _buildPath();
     _buildCheckpoints();   // rings + ? sprite + hidden 3 sprite
     _buildGoalMarker();    // warm glow portal at path end
+    _buildNearMissObstacle();  // dedicated close-call obstacle for leg 2
+    _buildOverlayUI();     // stage-caption + flash-cut DOM elements for leg 4/5
+    _buildDigitalTiles();  // Animus-style materialization tiles for leg 4
     _startLoop();
 
     // ── Wait for both GLTF models, then pre-compile ALL shader programs
@@ -322,10 +343,26 @@ export async function playCinematic({ onPOVReady } = {}) {
   cCameraMode = 'FOLLOW';
 
   _placeScooter(0);
-  _setPathDrawn(1);
+  _setPathDrawn(0);   // no pre-drawn path — scooter doesn't "know" the route yet
+
+  // Face the scooter (and camera) toward the checkpoint direction up front —
+  // matches exactly what _playConfusedWander uses as its starting heading,
+  // so the first camera snap below doesn't get corrected a moment later.
+  {
+    const startDir = new THREE.Vector3().subVectors(WAYPOINTS[QUESTION_WP_INDEX], WAYPOINTS[0]);
+    startDir.y = 0;
+    startDir.normalize();
+    cScooterForward.copy(startDir);
+    cScooterGroup.rotation.y = Math.atan2(startDir.x, startDir.z) + SCOOTER_HEADING_OFFSET;
+  }
+
+  // Reset the two "crowd crossing" pedestrians to their starting spots in case
+  // this is a full replay from slide 1 (see _crossPedestrian, triggered below).
+  if (cHumans[0]?.mesh) cHumans[0].mesh.position.set(5, cHumans[0].mesh.position.y, 6);
+  if (cHumans[1]?.mesh) cHumans[1].mesh.position.set(8, cHumans[1].mesh.position.y, 1);
 
   if (cQuestionSprite) {
-    cQuestionSprite.material.opacity = 1;
+    cQuestionSprite.material.opacity = 0;
     cQuestionSprite.scale.set(3.0, 3.5, 1);
   }
 
@@ -354,40 +391,52 @@ export async function playCinematic({ onPOVReady } = {}) {
     cSlideNum6Sprite.scale.set(3.0, 3.5, 1);
   }
 
+  if (cSimulationSprite) {
+    cSimulationSprite.material.opacity = 0;
+    cSimulationSprite.scale.set(3.0, 3.5, 1);
+  }
+
+  if (cSlideNum8Sprite) {
+    cSlideNum8Sprite.material.opacity = 0;
+    cSlideNum8Sprite.scale.set(3.0, 3.5, 1);
+  }
+
+  if (cNearMissRing) {
+    cNearMissRing.material.opacity = 0;
+    cNearMissRing.scale.set(1, 1, 1);
+  }
+
+  if (cShieldRing) { cShieldRing.material.opacity = 0; cShieldRing.scale.set(1, 1, 1); }
+  if (cShieldGlow) { cShieldGlow.material.opacity = 0; }
+
   cCheckpointRings.forEach((ring, i) => {
     ring.material.color.setHex(C.checkpoint);
     ring.scale.set(1, 1, 1);
 
     const isQuestionRing = CHECKPOINT_WP_INDICES[i] === QUESTION_WP_INDEX;
-    ring.material.opacity = isQuestionRing ? 0.95 : 0.55;
+    ring.material.opacity = isQuestionRing ? 0 : 0.55;
   });
 
   _snapFollowCamera();
+  _renderCinematicFrame();   // draw the CORRECT frame first...
 
   _showCinematicCanvas(canvas);
-  canvas.style.opacity = '1';
-  _renderCinematicFrame();
+  canvas.style.opacity = '1';   // ...then reveal it — nothing stale to flash
 
   await _delay(80);
 
-  // ── 4. Phase 1: scooter travels start → FIRST CHECKPOINT ─────────────────
-  // Arc-length parameterised t so we stop exactly on the waypoint
-  const t_cp1 = _getArcLengthTForWaypoint(QUESTION_WP_INDEX);
-  cCameraMode  = 'FOLLOW';
+  // ── 4. Phase 1: scooter wanders confusedly toward FIRST CHECKPOINT ────────
+  // So much going on nearby (static obstacles + crossing pedestrians) that it
+  // hesitates — advances and retreats along the path (like a car reversing,
+  // never turning its head) before finally committing. Camera stays rigidly
+  // mounted behind it the whole time (see _playConfusedWander).
 
-  await new Promise(res => {
-    const obj = { t: 0 };
-    gsap.to(obj, {
-      t:        t_cp1,
-      duration: 10,
-      ease:     'power1.inOut',   // gentle deceleration as it approaches the ?
-      onUpdate: () => {
-        _placeScooter(obj.t);
-        _doFollowCamera();
-      },
-      onComplete: res,
-    });
-  });
+  // Crowd-crossing beat: two pedestrians cut across the path while the scooter
+  // is en route. Not awaited — they play concurrently with the wander.
+  _crossPedestrian(0, 5, -1, 6000);
+  _crossPedestrian(1, 8, 6, 2000);
+
+  await _playConfusedWander(QUESTION_WP_INDEX);
 
   // Minor rings behind the scooter fade out once passed
   if (cCheckpointRings[0]) {
@@ -395,6 +444,21 @@ export async function playCinematic({ onPOVReady } = {}) {
   }
 
   await _delay(280);
+
+  // ── 4b. Checkpoint appears now that it's actually stopped — nothing was
+  // visible during the hesitation itself.
+  if (cQuestionSprite) {
+    gsap.fromTo(cQuestionSprite.scale,
+      { x: 0.2, y: 0.2, z: 0.2 },
+      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+    );
+    gsap.to(cQuestionSprite.material, { opacity: 1, duration: 0.4 });
+  }
+  if (cCheckpointRings[1]) {
+    gsap.to(cCheckpointRings[1].material, { opacity: 0.95, duration: 0.45 });
+  }
+
+  await _delay(500);
 
   // ── 5. Question-mark checkpoint reveal: ? → 3 ────────────────────────────
   await _triggerQuestionMarkReveal();
@@ -450,14 +514,13 @@ function _buildLighting() {
 
 function _buildEnvironment() {
   // Floor — extended to cover the longer winding path (x: 0–26)
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(110, 70),
-    new THREE.MeshStandardMaterial({ color: C.floor, roughness: 0.88, metalness: 0.01 })
-  );
+  const floorMat = new THREE.MeshStandardMaterial({ color: C.floor, roughness: 0.88, metalness: 0.01 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(110, 70), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(13, 0, -3);
   floor.receiveShadow = true;
   cScene.add(floor);
+  cEnvMaterials.push(floorMat);
 
   const grid = new THREE.GridHelper(110, 44, C.grid, C.grid);
   grid.position.set(13, 0.01, -3);
@@ -467,6 +530,7 @@ function _buildEnvironment() {
 
   // Walls
   const wMat = new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.9 });
+  cEnvMaterials.push(wMat);
   [
     [110, 5.5, 0.3,   13, 2.75, -27],  // back
     [0.3, 5.5, 70,   -40, 2.75,  -3],  // left
@@ -479,16 +543,16 @@ function _buildEnvironment() {
   });
 
   // Ceiling (back-face, subtle warmth)
-  const ceil = new THREE.Mesh(
-    new THREE.PlaneGeometry(110, 70),
-    new THREE.MeshStandardMaterial({ color: 0xf0e8e0, roughness: 0.95, side: THREE.BackSide })
-  );
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf0e8e0, roughness: 0.95, side: THREE.BackSide });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(110, 70), ceilMat);
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(13, 5.5, -3);
   cScene.add(ceil);
+  cEnvMaterials.push(ceilMat);
 
   // Boxes / obstacles — distributed along the full path length
   const bMat = new THREE.MeshStandardMaterial({ color: C.boxes, roughness: 0.82 });
+  cEnvMaterials.push(bMat);
   [
     // x=3-5 zone (near start)
     [2.5, 1.1, 1.4,   3.5, 0.55,   8],
@@ -513,7 +577,13 @@ function _buildEnvironment() {
     [2.0, 1.0, 1.4,  32.0, 0.50,   5],
     // x=36-37 zone (approaching AI checkpoint)
     [2.2, 1.1, 1.4,  36.0, 0.55,   7],
-    [1.8, 1.3, 1.2,  37.5, 0.65,  -4],
+    [1.8, 1.3, 1.2,  37.5, 0.65,  -6],
+    // x=44-45 zone (after AI checkpoint, curving toward simulation checkpoint)
+    [2.2, 1.1, 1.4,  44.0, 0.55,   8],
+    [1.8, 1.0, 1.3,  45.0, 0.50,  -6],
+    // x=50-51 zone (approaching simulation checkpoint)
+    [2.0, 1.2, 1.5,  50.5, 0.60,   7],
+    [2.2, 0.9, 1.4,  51.5, 0.45,  -5],
   ].forEach(([w, h, d, x, y, z]) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bMat);
     b.position.set(x, y, z);
@@ -523,11 +593,13 @@ function _buildEnvironment() {
 
   // Columns — evenly spaced along both flanks of the corridor
   const cMat = new THREE.MeshStandardMaterial({ color: C.col, roughness: 0.75 });
+  cEnvMaterials.push(cMat);
   [
     [-2, 13], [-2, -15],
     [13, 13], [13, -15],
     [27, 13], [27, -15],
     [41, 10], [41, -12],
+    [55, 10], [55, -12],
   ].forEach(([x, z]) => {
     const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 5.5, 8), cMat);
     col.position.set(x, 2.75, z);
@@ -568,16 +640,6 @@ function _buildCheckpoints() {
     cCheckpointRings.push(ring);
 
     if (isFirst) {
-      // Ground glow disc — pools light under the ? symbol
-      const glowDisc = new THREE.Mesh(
-        new THREE.CircleGeometry(1.8, 32),
-        new THREE.MeshBasicMaterial({ color: 0x7d9d9c, transparent: true, opacity: 0.12 })
-      );
-      glowDisc.rotation.x = -Math.PI / 2;
-      glowDisc.position.copy(wp);
-      glowDisc.position.y = 0.02;
-      cScene.add(glowDisc);
-
       // ─── ? sprite ─────────────────────────────────────────────────────────
       cQuestionSprite = _makeSymbolSprite('?', '#7d9d9c', '#ffffff');
       cQuestionSprite.position.copy(wp);
@@ -651,6 +713,35 @@ function _buildCheckpoints() {
       cSlideNum6Sprite.material.opacity = 0;
       cScene.add(cSlideNum6Sprite);
     }
+
+    // ── Simulation checkpoint at SIMULATION_WP_INDEX ──────────────────────────
+    const isSimulation = (wpIdx === SIMULATION_WP_INDEX);
+    if (isSimulation) {
+      // Ground glow disc — terracotta pool under the monitor symbol
+      const glowDiscSim = new THREE.Mesh(
+        new THREE.CircleGeometry(1.6, 32),
+        new THREE.MeshBasicMaterial({ color: 0xc2703d, transparent: true, opacity: 0.12 })
+      );
+      glowDiscSim.rotation.x = -Math.PI / 2;
+      glowDiscSim.position.copy(wp);
+      glowDiscSim.position.y = 0.02;
+      cScene.add(glowDiscSim);
+
+      // ─── Simulation monitor sprite ───────────────────────────────────────
+      cSimulationSprite = _makeSimulationSprite();
+      cSimulationSprite.position.copy(wp);
+      cSimulationSprite.position.y = 2.8;
+      cSimulationSprite.scale.set(3.0, 3.5, 1);
+      cScene.add(cSimulationSprite);
+
+      // ─── Slide "8" sprite (hidden until arrival) ─────────────────────────
+      cSlideNum8Sprite = _makeSymbolSprite('8', '#c2703d', '#ffffff');
+      cSlideNum8Sprite.position.copy(wp);
+      cSlideNum8Sprite.position.y = 2.8;
+      cSlideNum8Sprite.scale.set(3.0, 3.5, 1);
+      cSlideNum8Sprite.material.opacity = 0;
+      cScene.add(cSlideNum8Sprite);
+    }
   });
 }
 
@@ -663,6 +754,363 @@ function _buildGoalMarker() {
   cGoalLight.position.copy(end);
   cGoalLight.position.y = 2;
   cScene.add(cGoalLight);
+}
+
+// ── Dedicated obstacle for the leg-2 "near-miss" beat ─────────────────────────
+// Sits close to the path's dip through the S-bend between the ? and magnifier
+// checkpoints. A warning ring around its base stays invisible until triggered.
+let cEnvMaterials = [];   // wall/box/column/floor/ceiling materials — see _setBlueprintMode
+let cNearMissBox  = null;
+let cNearMissRing = null;
+let cShieldRing   = null;   // safety-shield ring, child of cScooterGroup (built in _loadScooter)
+let cShieldGlow   = null;   // ground glow disc paired with the ring, much more visible than the ring alone
+const NEAR_MISS_POS = new THREE.Vector3(18.0, 0, -6.3);
+
+// Builds the shield ring + ground glow disc and attaches both to the given
+// group. Shared by the GLB-success and fallback-primitive scooter paths so
+// the shield is never silently missing.
+function _attachShieldVisual(group) {
+  cShieldRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.8, 0.11, 12, 44),
+    new THREE.MeshBasicMaterial({ color: 0x7d9d9c, transparent: true, opacity: 0 })
+  );
+  cShieldRing.rotation.x = Math.PI / 2;
+  cShieldRing.position.y = 0.14;
+  group.add(cShieldRing);
+
+  cShieldGlow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.75, 32),
+    new THREE.MeshBasicMaterial({ color: 0x7d9d9c, transparent: true, opacity: 0 })
+  );
+  cShieldGlow.rotation.x = -Math.PI / 2;
+  cShieldGlow.position.y = 0.03;
+  group.add(cShieldGlow);
+}
+
+const SHIELD_COLORS = {
+  safe:    { r: 0.49, g: 0.62, b: 0.61, opacity: 0.0,  glowOpacity: 0.0  },  // teal, hidden
+  caution: { r: 0.79, g: 0.64, b: 0.49, opacity: 0.80, glowOpacity: 0.22 },  // amber
+  danger:  { r: 0.80, g: 0.16, b: 0.12, opacity: 1.0,  glowOpacity: 0.34 },  // warning red
+};
+
+// Drives the safety-shield ring + glow toward a target level
+// ('safe' | 'caution' | 'danger'). 'danger' adds a pulse and a camera shake
+// cue so the moment reads clearly, not just a faint color shift.
+function _setShieldLevel(level) {
+  if (!cShieldRing || !cShieldGlow) return;
+  gsap.killTweensOf(cShieldRing.scale);
+
+  const target = SHIELD_COLORS[level] || SHIELD_COLORS.safe;
+  const col = {
+    r: cShieldRing.material.color.r,
+    g: cShieldRing.material.color.g,
+    b: cShieldRing.material.color.b,
+  };
+  gsap.to(col, {
+    r: target.r, g: target.g, b: target.b, duration: 0.4,
+    onUpdate: () => {
+      cShieldRing.material.color.setRGB(col.r, col.g, col.b);
+      cShieldGlow.material.color.setRGB(col.r, col.g, col.b);
+    },
+  });
+  gsap.to(cShieldRing.material, { opacity: target.opacity, duration: 0.4 });
+  gsap.to(cShieldGlow.material, { opacity: target.glowOpacity, duration: 0.4 });
+
+  if (level === 'danger') {
+    gsap.to(cShieldRing.scale, {
+      x: 1.12, y: 1.12, z: 1.12, duration: 0.3, yoyo: true, repeat: -1, ease: 'sine.inOut',
+    });
+    _shakeCamera(0.09, 260);   // lighter than the near-miss shake — a cue, not a jolt
+  } else {
+    cShieldRing.scale.set(1, 1, 1);
+  }
+}
+
+// ── "Calculated path" visualization (leg 2) ───────────────────────────────────
+// A dotted line drawn along the curve between two t-values, representing a
+// path a naive/static planner would compute in advance. Rebuilt fresh each
+// time playCinematic2 runs (cheap, and avoids stale-geometry edge cases on replay).
+let cPlannedPathGroup = null;
+
+function _buildPlannedPathVisual(curve, tStart, tEnd) {
+  if (cPlannedPathGroup) {
+    cScene.remove(cPlannedPathGroup);
+    cPlannedPathGroup.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) o.material.dispose();
+    });
+  }
+  cPlannedPathGroup = new THREE.Group();
+
+  const N = 36;
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const t = tStart + (tEnd - tStart) * (i / N);
+    const p = curve.getPoint(Math.max(0, Math.min(1, t)));
+    p.y = 0.09;
+    pts.push(p);
+  }
+
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: 0x7d9d9c, transparent: true, opacity: 0 })
+  );
+  cPlannedPathGroup.add(line);
+
+  const dots = [];
+  for (let i = 0; i <= N; i += 3) {
+    const dot = new THREE.Mesh(
+      new THREE.CircleGeometry(0.10, 12),
+      new THREE.MeshBasicMaterial({ color: 0x7d9d9c, transparent: true, opacity: 0 })
+    );
+    dot.rotation.x = -Math.PI / 2;
+    dot.position.copy(pts[i]);
+    dot.position.y = 0.095;
+    cPlannedPathGroup.add(dot);
+    dots.push(dot);
+  }
+
+  cScene.add(cPlannedPathGroup);
+  return { line, dots };
+}
+
+// ── Digital-materialization pass (leg 4) ──────────────────────────────────────
+// Animus-desync-style effect: environment snaps to a bright cyan wireframe,
+// small flat "tiles" fly in from scattered points to assemble a cloud around
+// the scooter, hold, then fly back out as everything returns to normal —
+// paired with a sharp cyan flash at the trigger moment.
+let cDigitalOriginalColors = null;
+let cDigitalTiles = null;
+const DIGITAL_TILE_COUNT = 90;
+const DIGITAL_CYAN = { r: 0.0, g: 0.83, b: 0.91 };   // vivid Animus-style cyan
+
+function _buildDigitalTiles() {
+  const geo = new THREE.PlaneGeometry(0.32, 0.32);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x4dd9ec, transparent: true, opacity: 0, side: THREE.DoubleSide,
+  });
+  cDigitalTiles = new THREE.InstancedMesh(geo, mat, DIGITAL_TILE_COUNT);
+  cDigitalTiles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  cDigitalTiles.visible = false;
+  cScene.add(cDigitalTiles);
+}
+
+// Environment materials → vivid cyan wireframe, or back to normal.
+function _setEnvDigital(active) {
+  if (!cDigitalOriginalColors) {
+    cDigitalOriginalColors = cEnvMaterials.map(m => m.color.clone());
+  }
+  if (active) {
+    cEnvMaterials.forEach(m => { m.transparent = true; m.wireframe = true; });
+  }
+  cEnvMaterials.forEach((m, i) => {
+    const target = active ? DIGITAL_CYAN : cDigitalOriginalColors[i];
+    gsap.to(m.color, { r: target.r, g: target.g, b: target.b, duration: 0.3 });
+    gsap.to(m, {
+      opacity: active ? 0.5 : 1,
+      duration: 0.3,
+      onComplete: () => { if (!active) m.wireframe = false; },
+    });
+  });
+}
+
+// Sharp cyan flash, reusing the montage flash element with a temporary tint.
+function _digitalFlash() {
+  if (!cFlashEl) return;
+  const originalBg = cFlashEl.style.background;
+  cFlashEl.style.background = '#00d4e8';
+  gsap.killTweensOf(cFlashEl);
+  gsap.timeline()
+    .set(cFlashEl, { opacity: 0 })
+    .to(cFlashEl, { opacity: 0.8, duration: 0.07, ease: 'power1.in' })
+    .to(cFlashEl, {
+      opacity: 0, duration: 0.32, ease: 'power1.out',
+      onComplete: () => { cFlashEl.style.background = originalBg; },
+    });
+}
+
+// Full sequence: flash → environment goes digital + tiles assemble → hold →
+// tiles disperse + environment returns to normal. Self-contained; callers
+// fire it without awaiting so travel continues underneath.
+async function _playDigitizeTransition() {
+  if (!cDigitalTiles || !cScooterGroup) return;
+
+  _digitalFlash();
+  _setEnvDigital(true);
+
+  cDigitalTiles.visible = true;
+  cDigitalTiles.material.opacity = 0;
+  const center = cScooterGroup.position.clone();
+  const dummy  = new THREE.Object3D();
+
+  const scattered = [];
+  const assembled = [];
+  for (let i = 0; i < DIGITAL_TILE_COUNT; i++) {
+    const angle  = Math.random() * Math.PI * 2;
+    const radius = 1.4 + Math.random() * 3.2;
+    const height = Math.random() * 3.2;
+    scattered.push(new THREE.Vector3(
+      center.x + Math.cos(angle) * radius * 2.4,
+      height + 2.5,
+      center.z + Math.sin(angle) * radius * 2.4
+    ));
+    assembled.push(new THREE.Vector3(
+      center.x + Math.cos(angle) * radius,
+      height * 0.55,
+      center.z + Math.sin(angle) * radius
+    ));
+  }
+
+  const applyPose = (p, opacity) => {
+    cDigitalTiles.material.opacity = opacity;
+    for (let i = 0; i < DIGITAL_TILE_COUNT; i++) {
+      dummy.position.copy(scattered[i]).lerp(assembled[i], p);
+      dummy.rotation.set(i * 0.7, p * Math.PI * 3 + i * 1.3, i * 0.4);
+      const s = 0.4 + p * 0.6;
+      dummy.scale.set(s, s, s);
+      dummy.updateMatrix();
+      cDigitalTiles.setMatrixAt(i, dummy.matrix);
+    }
+    cDigitalTiles.instanceMatrix.needsUpdate = true;
+  };
+
+  // Materialize
+  await new Promise(res => {
+    const obj = { p: 0 };
+    gsap.to(obj, {
+      p: 1, duration: 2.0, ease: 'power2.out',
+      onUpdate: () => applyPose(obj.p, Math.min(1, obj.p * 1.4)),
+      onComplete: res,
+    });
+  });
+
+  await _delay(1200);   // hold, fully assembled
+
+  // Dematerialize — environment returns to normal at the same time
+  _setEnvDigital(false);
+  await new Promise(res => {
+    const obj = { p: 1 };
+    gsap.to(obj, {
+      p: 0, duration: 1.5, ease: 'power2.in',
+      onUpdate: () => applyPose(obj.p, obj.p),
+      onComplete: res,
+    });
+  });
+
+  cDigitalTiles.visible = false;
+}
+
+
+function _buildNearMissObstacle() {
+  const mat = new THREE.MeshStandardMaterial({ color: C.boxes, roughness: 0.82 });
+  cNearMissBox = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 1.3), mat);
+  cNearMissBox.position.copy(NEAR_MISS_POS);
+  cNearMissBox.position.y = 0.6;
+  cNearMissBox.castShadow = cNearMissBox.receiveShadow = true;
+  cScene.add(cNearMissBox);
+
+  cNearMissRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.35, 0.06, 10, 32),
+    new THREE.MeshBasicMaterial({ color: 0xc9a27e, transparent: true, opacity: 0 })
+  );
+  cNearMissRing.rotation.x = Math.PI / 2;
+  cNearMissRing.position.copy(NEAR_MISS_POS);
+  cNearMissRing.position.y = 0.08;
+  cScene.add(cNearMissRing);
+}
+
+// Warning flash (amber → red → fade) + camera shake, fired once as the scooter
+// threads past the near-miss obstacle.
+function _triggerNearMiss() {
+  if (!cNearMissRing) return;
+
+  cNearMissRing.material.opacity = 0.9;
+  const col = { r: 0.79, g: 0.64, b: 0.49 };  // amber
+  gsap.to(col, {
+    r: 0.76, g: 0.20, b: 0.15,                // → warning red
+    duration: 0.22, yoyo: true, repeat: 1,
+    onUpdate: () => cNearMissRing.material.color.setRGB(col.r, col.g, col.b),
+  });
+  gsap.to(cNearMissRing.scale, {
+    x: 1.4, y: 1.4, z: 1.4, duration: 0.24, ease: 'power2.out',
+    onComplete: () => gsap.to(cNearMissRing.scale, { x: 1, y: 1, z: 1, duration: 0.3 }),
+  });
+  gsap.to(cNearMissRing.material, { opacity: 0, duration: 0.5, delay: 0.55 });
+
+  _shakeCamera(0.16, 380);
+}
+
+// ── Curriculum-montage overlay UI (leg 4) ─────────────────────────────────────
+// Two plain DOM elements, created once and reused: a top-center stage caption
+// and a full-viewport flash-cut overlay, both independent of the 3D canvas.
+let cStageCaptionEl = null;
+let cFlashEl         = null;
+
+function _buildOverlayUI() {
+  if (cStageCaptionEl && cFlashEl) return;   // already built (re-entering scene init)
+
+  cStageCaptionEl = document.createElement('div');
+  Object.assign(cStageCaptionEl.style, {
+    position: 'fixed', top: '54px', left: '50%',
+    padding: '16px 34px', borderRadius: '14px',
+    background: 'rgba(250,246,240,0.97)', border: '2px solid #c2703d',
+    boxShadow: '0 14px 34px rgba(70,63,58,0.28)',
+    fontFamily: 'Vazirmatn, Tahoma, Arial, sans-serif',
+    textAlign: 'center', direction: 'rtl',
+    opacity: '0', pointerEvents: 'none', zIndex: '150',
+    willChange: 'transform, opacity',
+  });
+  cStageCaptionEl.innerHTML =
+    '<div style="font-size:26px;font-weight:800;color:#c2703d;letter-spacing:.02em;">&nbsp;</div>' +
+    '<div style="font-size:15px;font-weight:600;color:#463f3a;margin-top:4px;">&nbsp;</div>';
+  document.body.appendChild(cStageCaptionEl);
+  // xPercent (GSAP's own transform channel) handles the horizontal centering
+  // instead of a manually-set CSS transform, so later gsap.to(...,{y:...})
+  // calls can't clobber it — GSAP owns the whole transform string this way.
+  gsap.set(cStageCaptionEl, { xPercent: -50 });
+
+  cFlashEl = document.createElement('div');
+  Object.assign(cFlashEl.style, {
+    position: 'fixed', inset: '0',
+    background: '#fffaf2',
+    opacity: '0', pointerEvents: 'none', zIndex: '140',
+  });
+  document.body.appendChild(cFlashEl);
+}
+
+function _showStageCaption(title, subtitle) {
+  if (!cStageCaptionEl) return;
+  cStageCaptionEl.children[0].textContent = title;
+  cStageCaptionEl.children[1].textContent = subtitle;
+  gsap.killTweensOf(cStageCaptionEl);
+  gsap.fromTo(cStageCaptionEl,
+    { opacity: 0, y: -16, scale: 0.92 },
+    { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(1.6)' }
+  );
+  gsap.to(cStageCaptionEl, { opacity: 0, y: -10, duration: 0.4, delay: 2.6, ease: 'power1.in' });
+}
+
+function _hideStageCaption() {
+  if (!cStageCaptionEl) return;
+  gsap.killTweensOf(cStageCaptionEl);
+  gsap.to(cStageCaptionEl, { opacity: 0, duration: 0.3 });
+}
+
+// Instantly hides the montage overlay elements — used when the presenter jumps
+// away mid-cinematic (e.g. via the slide navigator) rather than letting the
+// sequence finish naturally.
+export function hideMontageOverlays() {
+  if (cStageCaptionEl) { gsap.killTweensOf(cStageCaptionEl); cStageCaptionEl.style.opacity = '0'; }
+  if (cFlashEl)         { gsap.killTweensOf(cFlashEl);        cFlashEl.style.opacity = '0'; }
+}
+
+function _flashCut() {
+  if (!cFlashEl) return;
+  gsap.killTweensOf(cFlashEl);
+  gsap.timeline()
+    .set(cFlashEl, { opacity: 0 })
+    .to(cFlashEl, { opacity: 0.94, duration: 0.10, ease: 'power1.in' })
+    .to(cFlashEl, { opacity: 0, duration: 0.30, ease: 'power1.out' });
 }
 
 // ── Creates a canvas-texture Sprite showing a single character in a circle ───
@@ -944,6 +1392,88 @@ function _makeAISprite() {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Simulation-checkpoint icon sprite builder — monitor with a live telemetry trace
+// ─────────────────────────────────────────────────────────────────────────────
+function _makeSimulationSprite() {
+  const SIZE = 256;
+  const cv   = document.createElement('canvas');
+  cv.width   = SIZE;
+  cv.height  = SIZE;
+  const ctx  = cv.getContext('2d');
+  const cx   = SIZE / 2;
+  const cy   = SIZE / 2;
+  const R    = 108;
+
+  // Terracotta glow halo rings
+  for (let i = 3; i >= 1; i--) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + i * 7, 0, Math.PI * 2);
+    ctx.strokeStyle = '#c2703d';
+    ctx.globalAlpha = 0.08 * i;
+    ctx.lineWidth   = 6;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Terracotta background circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = '#c2703d';
+  ctx.fill();
+
+  // Thin inner white border
+  ctx.beginPath();
+  ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth   = 3;
+  ctx.stroke();
+
+  // Monitor frame
+  const mw = 118, mh = 82, mx = cx - mw / 2, my = cy - mh / 2 - 8;
+  ctx.beginPath();
+  ctx.roundRect(mx, my, mw, mh, 8);
+  ctx.fillStyle = 'rgba(250,246,240,0.94)';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth   = 8;
+  ctx.stroke();
+
+  // Monitor stand
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillRect(cx - 9, my + mh + 2, 18, 12);
+  ctx.fillRect(cx - 22, my + mh + 12, 44, 7);
+
+  // Live telemetry trace inside the screen
+  ctx.beginPath();
+  const traceY = my + mh / 2;
+  ctx.moveTo(mx + 10, traceY + 10);
+  ctx.lineTo(mx + 28, traceY + 10);
+  ctx.lineTo(mx + 38, traceY - 18);
+  ctx.lineTo(mx + 50, traceY + 16);
+  ctx.lineTo(mx + 62, traceY - 10);
+  ctx.lineTo(mx + 76, traceY + 4);
+  ctx.lineTo(mx + 90, traceY - 6);
+  ctx.lineTo(mx + mw - 10, traceY);
+  ctx.strokeStyle = '#c2703d';
+  ctx.lineWidth   = 5;
+  ctx.lineJoin    = 'round';
+  ctx.lineCap     = 'round';
+  ctx.stroke();
+
+  // Small "SIM" label at bottom of circle
+  ctx.fillStyle    = 'rgba(255,255,255,0.70)';
+  ctx.font         = 'bold 20px Arial, sans-serif';
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SIM', cx, cy + 80);
+
+  const texture  = new THREE.CanvasTexture(cv);
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0 });
+  return new THREE.Sprite(material);
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Checkpoint reveal:  magnifier ──► 4
 // ─────────────────────────────────────────────────────────────────────────────
 async function _triggerMagnifierReveal() {
@@ -1019,35 +1549,38 @@ export async function playCinematic2({ onPOVReady } = {}) {
 
   // Fade the 3-D canvas back in (exitCinematic faded it to 0 when leaving slide 3 POV)
   await _animVal(0, 1, 0.65, v => (canvas.style.opacity = v));
-  await _delay(200);
 
-  // ── 1. Magnifier sprite pops in at its waypoint ───────────────────────────
-  if (cMagnifierSprite) {
-    gsap.fromTo(cMagnifierSprite.scale,
-      { x: 0.2, y: 0.2, z: 0.2 },
-      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
-    );
-    gsap.to(cMagnifierSprite.material, { opacity: 1, duration: 0.4 });
-  }
+  // ── 1. Scooter pauses — decides not to move yet ───────────────────────────
+  await _delay(1000);
 
-  // Ring 2 (magnifier's ring) to full brightness
-  if (cCheckpointRings[2]) {
-    gsap.to(cCheckpointRings[2].material, { opacity: 0.95, duration: 0.45 });
-  }
+  // ── 2. "Calculated path" draws in — a static plan from an initial algorithm ─
+  const startT = cScooterT;                                    // ≈ QUESTION_WP_INDEX
+  const t_full = _getArcLengthTForWaypoint(MAGNIFIER_WP_INDEX); // the plan's original destination
+  const t_stop = startT + 0.45 * (t_full - startT);             // where the plan gets invalidated
 
-  await _delay(520);
+  const { line: plannedLine, dots: plannedDots } = _buildPlannedPathVisual(cPathCurve, startT, t_full);
 
-  // ── 2. Scooter resumes travel: current pos → MAGNIFIER_WP_INDEX ──────────
-  const startT = cScooterT;
-  const t_cp2  = _getArcLengthTForWaypoint(MAGNIFIER_WP_INDEX);
-  cCameraMode  = 'FOLLOW';
+  gsap.to(plannedLine.material, { opacity: 0.85, duration: 0.3 });
+  plannedDots.forEach((d, i) => {
+    gsap.to(d.material, { opacity: 0.85, duration: 0.22, delay: i * 0.035 });
+  });
+
+  await _delay(1500);
+
+  // ── 3. Scooter follows the calculated path ────────────────────────────────
+  cCameraMode = 'FOLLOW';
+
+  // A pedestrian steps toward the path, timed to reach it right as the scooter
+  // does — this is the "moving obstacle crosses the plan" beat.
+  if (cHumans[4]?.mesh) cHumans[4].mesh.position.set(18, cHumans[4].mesh.position.y, -2);
+  _crossPedestrian(4, 18, -5.0, 1500, 1.7);
 
   await new Promise(res => {
     const obj = { t: startT };
     gsap.to(obj, {
-      t:        t_cp2,
-      duration: 9,
-      ease:     'power1.inOut',
+      t: t_stop,
+      duration: 4.0,
+      ease: 'sine.inOut',
       onUpdate: () => {
         _placeScooter(obj.t);
         _doFollowCamera();
@@ -1056,14 +1589,46 @@ export async function playCinematic2({ onPOVReady } = {}) {
     });
   });
 
-  // ? ring behind us fades out
+  // ── 4. The obstacle has touched the plan — it's invalidated, path turns red ─
+  gsap.to(plannedLine.material.color, { r: 0.78, g: 0.18, b: 0.13, duration: 0.3 });
+  plannedDots.forEach(d => {
+    gsap.to(d.material.color, { r: 0.78, g: 0.18, b: 0.13, duration: 0.3 });
+    gsap.to(d.scale, { x: 1.7, y: 1.7, z: 1.7, duration: 0.2, yoyo: true, repeat: 1 });
+  });
+
+  await _delay(900);
+
+  // ── 5. Checkpoint 2 appears directly above wherever the scooter stopped ───
+  const stopPos = cScooterGroup.position.clone();
+  if (cMagnifierSprite) cMagnifierSprite.position.set(stopPos.x, 2.8, stopPos.z);
+  if (cSlideNum4Sprite) cSlideNum4Sprite.position.set(stopPos.x, 2.8, stopPos.z);
+  if (cCheckpointRings[2]) cCheckpointRings[2].position.set(stopPos.x, 0.1, stopPos.z);
+
+  if (cMagnifierSprite) {
+    gsap.fromTo(cMagnifierSprite.scale,
+      { x: 0.2, y: 0.2, z: 0.2 },
+      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+    );
+    gsap.to(cMagnifierSprite.material, { opacity: 1, duration: 0.4 });
+  }
+  if (cCheckpointRings[2]) {
+    gsap.to(cCheckpointRings[2].material, { opacity: 0.95, duration: 0.45 });
+  }
+
+  await _delay(500);
+
+  // The now-invalidated plan fades away
+  gsap.to(plannedLine.material, { opacity: 0, duration: 0.6 });
+  plannedDots.forEach(d => gsap.to(d.material, { opacity: 0, duration: 0.6 }));
+
+  // ? ring (checkpoint 1, now behind us) fades out
   if (cCheckpointRings[1]) {
     gsap.to(cCheckpointRings[1].material, { opacity: 0, duration: 0.6 });
   }
 
   await _delay(300);
 
-  // ── 3. Magnifier → "4" reveal ─────────────────────────────────────────────
+  // ── 6. Magnifier → "4" reveal, then hand off to slide 4 ──────────────────
   await _triggerMagnifierReveal();
 
   if (onPOVReady) onPOVReady();
@@ -1121,6 +1686,54 @@ async function _triggerAIReveal() {
   );
 }
 
+async function _triggerSimulationReveal() {
+  const ring4 = cCheckpointRings[3];   // ring at SIMULATION_WP_INDEX
+  if (ring4) {
+    const col = { r: 0.76, g: 0.44, b: 0.24 };  // starts terracotta
+    gsap.to(col, {
+      r: 0.96, g: 0.93, b: 0.88,                 // fades to warm white
+      duration: 0.6,
+      onUpdate: () => ring4.material.color.setRGB(col.r, col.g, col.b),
+    });
+    gsap.to(ring4.scale, {
+      x: 1.55, y: 1.55, z: 1.55, duration: 0.30, ease: 'power2.out',
+      onComplete: () =>
+        gsap.to(ring4.scale, { x: 1, y: 1, z: 1, duration: 0.40, ease: 'power2.in' }),
+    });
+  }
+
+  if (!cSimulationSprite || !cSlideNum8Sprite) return;
+
+  // Phase A: simulation sprite shrinks and fades out
+  await new Promise(res => {
+    gsap.to(cSimulationSprite.scale, {
+      x: 0.1, y: 0.1, z: 0.1,
+      duration: 0.42, ease: 'power2.in',
+    });
+    gsap.to(cSimulationSprite.material, {
+      opacity: 0, duration: 0.38, ease: 'power2.in', onComplete: res,
+    });
+  });
+
+  // Phase B: "8" pops in with back-ease overshoot
+  cSlideNum8Sprite.scale.set(0.1, 0.1, 1);
+  await new Promise(res => {
+    gsap.to(cSlideNum8Sprite.scale, {
+      x: 3.6, y: 4.1, z: 1, duration: 0.55, ease: 'back.out(2.2)',
+    });
+    gsap.to(cSlideNum8Sprite.material, {
+      opacity: 1, duration: 0.32, ease: 'power1.out', onComplete: res,
+    });
+  });
+
+  // Phase C: settle to resting size
+  await new Promise(res =>
+    gsap.to(cSlideNum8Sprite.scale, {
+      x: 3.0, y: 3.5, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
+    })
+  );
+}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Third cinematic: resumes from magnifier checkpoint → AI checkpoint → slide 6
@@ -1159,6 +1772,19 @@ export async function playCinematic3({ onPOVReady } = {}) {
   const t_cp3  = _getArcLengthTForWaypoint(AI_WP_INDEX);
   cCameraMode  = 'FOLLOW';
 
+  // Safety-shield beat: the ring lights up amber approaching the sharp bend,
+  // flares to red at the tightest point (near the bend-zone obstacles and a
+  // pedestrian who steps closer right as we thread it), then relaxes once clear.
+  const shieldCautionT = startT + 0.32 * (t_cp3 - startT);
+  const shieldDangerT  = startT + 0.50 * (t_cp3 - startT);
+  const shieldRelaxT   = startT + 0.75 * (t_cp3 - startT);
+  let shieldPhase = 0;   // 0=safe, 1=caution fired, 2=danger fired, 3=relaxed
+
+  // Pedestrian steps further into the bend right as the scooter threads it —
+  // reset first in case of a full replay.
+  if (cHumans[8]?.mesh) cHumans[8].mesh.position.set(29, cHumans[8].mesh.position.y, -5);
+  _crossPedestrian(8, 29, -6.5, 3000, 1.4);
+
   await new Promise(res => {
     const obj = { t: startT };
     gsap.to(obj, {
@@ -1168,10 +1794,24 @@ export async function playCinematic3({ onPOVReady } = {}) {
       onUpdate: () => {
         _placeScooter(obj.t);
         _doFollowCamera();
+
+        if (shieldPhase === 0 && obj.t >= shieldCautionT) {
+          shieldPhase = 1;
+          _setShieldLevel('caution');
+        } else if (shieldPhase === 1 && obj.t >= shieldDangerT) {
+          shieldPhase = 2;
+          _setShieldLevel('danger');
+        } else if (shieldPhase === 2 && obj.t >= shieldRelaxT) {
+          shieldPhase = 3;
+          _setShieldLevel('safe');
+        }
       },
       onComplete: res,
     });
   });
+
+  // ── 2b. Enter the checkpoint with the shield fully relaxed ────────────────
+  _setShieldLevel('safe');
 
   // Magnifier ring (behind us) fades out
   if (cCheckpointRings[2]) {
@@ -1193,6 +1833,79 @@ export async function playCinematic3({ onPOVReady } = {}) {
 }
 
 
+export async function playCinematic4({ onPOVReady } = {}) {
+  await initCinematicScene();   // no-op — already initialised
+
+  const canvas = _getCinematicCanvas();
+  if (!canvas) return;
+
+  _showCinematicCanvas(canvas);
+  _renderCinematicFrame();
+
+  // Fade the cinematic canvas back in
+  await _animVal(0, 1, 0.65, v => (canvas.style.opacity = v));
+  await _delay(200);
+
+  // ── 1. Simulation sprite pops in at its waypoint ─────────────────────────
+  if (cSimulationSprite) {
+    gsap.fromTo(cSimulationSprite.scale,
+      { x: 0.2, y: 0.2, z: 0.2 },
+      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+    );
+    gsap.to(cSimulationSprite.material, { opacity: 1, duration: 0.4 });
+  }
+
+  // Ring 4 (simulation ring) fades in
+  if (cCheckpointRings[3]) {
+    gsap.to(cCheckpointRings[3].material, { opacity: 0.95, duration: 0.45 });
+  }
+
+  await _delay(520);
+
+  // ── 2. Scooter resumes travel: current pos → SIMULATION_WP_INDEX ─────────
+  const startT = cScooterT;
+  const t_cp4  = _getArcLengthTForWaypoint(SIMULATION_WP_INDEX);
+  cCameraMode  = 'FOLLOW';
+
+  // Digital-materialization beat: fires 1.5s after travel starts — a direct
+  // time delay rather than a curve-position fraction, so it's exact regardless
+  // of the travel tween's easing. Not awaited, runs concurrently with travel.
+  _delay(300).then(() => _playDigitizeTransition());
+
+  await new Promise(res => {
+    const obj = { t: startT };
+    gsap.to(obj, {
+      t:        t_cp4,
+      duration: 8,
+      ease:     'power1.inOut',
+      onUpdate: () => {
+        _placeScooter(obj.t);
+        _doFollowCamera();
+      },
+      onComplete: res,
+    });
+  });
+
+  // AI ring (behind us) fades out
+  if (cCheckpointRings[2]) {
+    gsap.to(cCheckpointRings[2].material, { opacity: 0, duration: 0.6 });
+  }
+
+  await _delay(300);
+
+  // ── 3. Simulation symbol → "8" reveal ─────────────────────────────────────
+  await _triggerSimulationReveal();
+
+  await _delay(380);
+
+  // ── 4. Fade canvas out, then hand off to slide 8 ─────────────────────────
+  await _animVal(1, 0, 0.65, v => (canvas.style.opacity = v));
+  _parkCinematicCanvas(canvas);
+
+  if (onPOVReady) onPOVReady();
+}
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Asset loaders
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1203,19 +1916,39 @@ function _loadScooter(done) {
       cScooterGroup = new THREE.Group();
       const model = gltf.scene;
       const box   = new THREE.Box3().setFromObject(model);
-      model.position.sub(box.getCenter(new THREE.Vector3()));
       const size  = box.getSize(new THREE.Vector3());
       model.scale.setScalar(1.3 / Math.max(size.x, size.y, size.z));
       model.rotation.x = Math.PI;
+      // Recompute the box AFTER both scale AND rotation. Rotation pivots around
+      // the model's own local origin (not its bbox center), so centering with a
+      // pre-rotation box leaves X/Z offset once the flip is applied — only Y got
+      // silently corrected by the ground-lift step below, X/Z never did.
+      const finalBox = new THREE.Box3().setFromObject(model);
+      model.position.sub(finalBox.getCenter(new THREE.Vector3()));
       model.traverse(c => { if (c.isMesh) c.castShadow = true; });
       cScooterGroup.add(model);
 
       // Lift so bottom sits on y = 0
       const box2 = new THREE.Box3().setFromObject(cScooterGroup);
       model.position.y -= box2.min.y;
+      model.position.y -= 0.3;   // confirmed correct via setScooterGroundOffset() testing (post centering-fix)
+      cScooterGroup.userData.baseModelY = model.position.y;   // remembered so live-tuning is relative, not cumulative
+      if (typeof window !== 'undefined') {
+        // Live-tune from the browser console: window.setScooterGroundOffset(-0.1)
+        // Positive = higher off the ground, negative = lower/into the ground.
+        // No rebuild needed — call it, look, call it again.
+        window.setScooterGroundOffset = (dy) => {
+          model.position.y = cScooterGroup.userData.baseModelY + dy;
+        };
+      }
 
       cScene.add(cScooterGroup);
       _placeScooter(cScooterT);   // snap to wherever the animation has reached
+
+      // Safety-shield ring + glow — child of the group so it tracks the scooter
+      // for free. Hidden by default; _setShieldLevel() drives it during leg 3.
+      _attachShieldVisual(cScooterGroup);
+
       done();
     },
     null,
@@ -1223,6 +1956,9 @@ function _loadScooter(done) {
       cScooterGroup = _fallbackScooter();
       cScene.add(cScooterGroup);
       _placeScooter(cScooterT);   // snap to wherever the animation has reached
+
+      _attachShieldVisual(cScooterGroup);
+
       done();
     }
   );
@@ -1278,6 +2014,175 @@ function _loadHumans(done) {
   );
 }
 
+// ── Pedestrian street-crossing animation (crowd-crossing beat, leg 1) ────────
+// Walks cHumans[index] from its current position to (toX, toZ) in a straight
+// line, facing the direction of travel, with a light walking bob. Fire-and-
+// forget: callers don't await this, it plays concurrently with scooter travel.
+// ── Reward-ticker popup (leg 4) ───────────────────────────────────────────────
+// Small floating +/- number near the scooter's current position, drifting up
+// and fading — a literal read of the reward signal it's being trained against.
+function _spawnRewardPopup(text, positive) {
+  if (!cScooterGroup) return;
+  const SIZE = 128;
+  const cv = document.createElement('canvas');
+  cv.width = SIZE;
+  cv.height = SIZE;
+  const ctx = cv.getContext('2d');
+  ctx.font = 'bold 52px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.strokeText(text, SIZE / 2, SIZE / 2);
+  ctx.fillStyle = positive ? '#7d9d9c' : '#c2703d';
+  ctx.fillText(text, SIZE / 2, SIZE / 2);
+
+  const texture  = new THREE.CanvasTexture(cv);
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 1 });
+  const sprite   = new THREE.Sprite(material);
+
+  sprite.position.copy(cScooterGroup.position);
+  sprite.position.x += (Math.random() - 0.5) * 1.2;
+  sprite.position.z += (Math.random() - 0.5) * 1.2;
+  sprite.position.y = 1.3;
+  sprite.scale.set(0.9, 0.9, 1);
+  cScene.add(sprite);
+
+  gsap.to(sprite.position, { y: sprite.position.y + 1.1, duration: 1.3, ease: 'power1.out' });
+  gsap.to(sprite.material, {
+    opacity: 0,
+    duration: 1.3,
+    ease: 'power1.in',
+    onComplete: () => {
+      cScene.remove(sprite);
+      texture.dispose();
+      material.dispose();
+    },
+  });
+}
+
+// Fires a short sequence of reward popups spaced `gapMs` apart, mostly
+// positive with an occasional small penalty, for as long as `count` says.
+async function _playRewardTicker(count, gapMs) {
+  const values = ['+2', '+1', '+3', '−1', '+2', '+4', '+1', '−1', '+2'];
+  for (let i = 0; i < count; i++) {
+    const v = values[i % values.length];
+    _spawnRewardPopup(v, !v.startsWith('−'));
+    await _delay(gapMs);
+  }
+}
+
+
+async function _crossPedestrian(index, toX, toZ, startDelayMs, durationSec = 1.9) {
+  await _delay(startDelayMs);
+  const h = cHumans[index];
+  if (!h || !h.mesh) return;
+
+  const mesh    = h.mesh;
+  const groundY = mesh.position.y;
+  const fromX   = mesh.position.x;
+  const fromZ   = mesh.position.z;
+
+  mesh.rotation.y = Math.atan2(toX - fromX, toZ - fromZ);
+
+  gsap.to(mesh.position, {
+    x: toX, z: toZ, duration: durationSec, ease: 'sine.inOut',
+  });
+
+  // Light walking bob, independent of the horizontal tween
+  const steps = Math.round(durationSec / 0.22);
+  gsap.to(mesh.position, {
+    y: groundY + 0.045,
+    duration: 0.22,
+    yoyo: true,
+    repeat: steps,
+    ease: 'sine.inOut',
+    onComplete: () => { mesh.position.y = groundY; },
+  });
+}
+
+// ── Confused-wander motion (leg 1) ────────────────────────────────────────────
+// Turns WHILE moving — a smooth arc, like transition 3's continuous
+// curve-following — rather than stopping to pivot in place. Heading
+// interpolates over the segment while position accumulates along whatever
+// the CURRENT (changing) heading is each frame, so it genuinely curves.
+// deltaAngle = 0 gives a plain straight line; distance < 0 reverses.
+async function _wanderArc(distance, deltaAngle, durationSec) {
+  return new Promise(res => {
+    const startHeading = cScooterGroup.rotation.y;
+    const obj = { p: 0 };
+    let lastP = 0;
+    gsap.to(obj, {
+      p: 1,
+      duration: durationSec,
+      ease: 'sine.inOut',
+      onUpdate: () => {
+        const dp = obj.p - lastP;
+        lastP = obj.p;
+        const heading = startHeading + deltaAngle * obj.p;
+        cScooterGroup.rotation.y = heading;
+        const trueHeading = heading - SCOOTER_HEADING_OFFSET;
+        const dir = new THREE.Vector3(Math.sin(trueHeading), 0, Math.cos(trueHeading));
+        cScooterGroup.position.addScaledVector(dir, distance * dp);
+        cScooterForward.copy(dir);
+        _doFollowCamera();   // same lerped camera transition 3 uses — not the instant snap
+      },
+      onComplete: res,
+    });
+  });
+}
+
+// Forward, backward, turning-while-moving, repeating for about 10 seconds,
+// then a multi-step "homing" approach that keeps re-aiming toward the
+// checkpoint as it closes in — converges to an exact landing without ever
+// needing a stationary pivot (verified numerically before writing this).
+async function _playConfusedWander(wpIndex) {
+  await _wanderArc(3.0, 0, 1.1);
+  await _wanderArc(-1.2, 0, 0.8);
+  await _wanderArc(1.0, 0.55, 0.9);     // turns ~32° while creeping forward
+  await _wanderArc(3.0, 0, 1.1);
+  await _wanderArc(-1.0, 0, 0.7);
+  await _wanderArc(1.0, -0.75, 1.0);    // turns back the other way, ~43°
+  await _wanderArc(3.5, 0, 1.2);
+  await _wanderArc(0.8, 0.35, 0.7);
+  await _wanderArc(-1.3, 0, 0.7);
+
+  // Homing approach: recompute the aim toward the checkpoint fresh each step
+  // and cover an even fraction of whatever distance remains. Each step's
+  // turn angle naturally shrinks as it lines up, reading as steering smoothly
+  // into place rather than a mechanical snap.
+  const target = WAYPOINTS[wpIndex];
+  const HOMING_STEPS = 4;
+  for (let i = 0; i < HOMING_STEPS; i++) {
+    const toTarget = new THREE.Vector3().subVectors(target, cScooterGroup.position);
+    toTarget.y = 0;
+    const aimHeading = Math.atan2(toTarget.x, toTarget.z);
+    const remaining  = toTarget.length();
+    const trueHeading = cScooterGroup.rotation.y - SCOOTER_HEADING_OFFSET;
+    let delta = aimHeading - trueHeading;
+    delta = ((delta + Math.PI) % (Math.PI * 2)) - Math.PI;
+    const stepDist = remaining / (HOMING_STEPS - i);
+    await _wanderArc(stepDist, delta, 0.55);
+  }
+
+  cScooterT = _getArcLengthTForWaypoint(wpIndex);   // keep t in sync for the next leg
+
+  // Leg 2 onward drives via _placeScooter(), which sets heading purely from
+  // the master path curve's tangent — a different value than whatever this
+  // wander happened to end up facing. Settle into that exact heading now,
+  // smoothly, so the handoff has nothing to snap.
+  const curveTangent = cPathCurve.getTangent(cScooterT).clone();
+  curveTangent.y = 0;
+  curveTangent.normalize();
+  const curveHeading = Math.atan2(curveTangent.x, curveTangent.z);
+  const currentTrueHeading = cScooterGroup.rotation.y - SCOOTER_HEADING_OFFSET;
+  let finalDelta = curveHeading - currentTrueHeading;
+  finalDelta = ((finalDelta + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (Math.abs(finalDelta) > 0.01) {
+    await _wanderArc(0, finalDelta, 0.5);
+  }
+}
+
 // ── GPU warm-up: render N hidden frames so every shader variant (including
 // PBR materials from the GLTF models) is compiled before the canvas is ever
 // made visible.  The canvas stays at CSS opacity:0 the whole time so the
@@ -1328,6 +2233,10 @@ function _startLoop() {
       cAISprite.position.y = WAYPOINTS[AI_WP_INDEX].y + 2.8 + bob;
     if (cSlideNum6Sprite && cSlideNum6Sprite.material.opacity > 0.02)
       cSlideNum6Sprite.position.y = WAYPOINTS[AI_WP_INDEX].y + 2.8 + bob;
+    if (cSimulationSprite && cSimulationSprite.material.opacity > 0.02)
+      cSimulationSprite.position.y = WAYPOINTS[SIMULATION_WP_INDEX].y + 2.8 + bob;
+    if (cSlideNum8Sprite && cSlideNum8Sprite.material.opacity > 0.02)
+      cSlideNum8Sprite.position.y = WAYPOINTS[SIMULATION_WP_INDEX].y + 2.8 + bob;
 
     cRenderer.render(cScene, cCamera);
   })();
@@ -1350,9 +2259,17 @@ function _placeScooter(t) {
   tan.y = 0;
   if (tan.length() > 0.001) {
     cScooterForward.copy(tan).normalize();
-    cScooterGroup.rotation.y = Math.atan2(tan.x, tan.z);
+    cScooterGroup.rotation.y = Math.atan2(tan.x, tan.z) + SCOOTER_HEADING_OFFSET;
   }
   cScooterT = t;
+}
+
+let cShakeUntil = 0;   // performance.now() timestamp; camera jitters while now < this
+let cShakeMag   = 0;
+
+function _shakeCamera(magnitude = 0.16, durationMs = 380) {
+  cShakeMag   = magnitude;
+  cShakeUntil = performance.now() + durationMs;
 }
 
 function _doFollowCamera() {
@@ -1365,6 +2282,15 @@ function _doFollowCamera() {
   cCamera.getWorldDirection(cd);
   cd.multiplyScalar(8).add(cCamera.position);
   cCamera.lookAt(cd.lerp(tl, 0.045));
+
+  // Near-miss camera shake — decays linearly to zero over the shake window
+  if (performance.now() < cShakeUntil) {
+    const remaining = (cShakeUntil - performance.now());
+    const falloff   = Math.min(1, remaining / 380);
+    const m = cShakeMag * falloff;
+    cCamera.position.x += (Math.random() - 0.5) * m;
+    cCamera.position.y += (Math.random() - 0.5) * m * 0.6;
+  }
 }
 
 // Returns the arc-length parameterised t value (0–1) that brings the scooter

@@ -1,310 +1,664 @@
 import gsap from 'gsap';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Slide 05 — Research Objectives and Contributions
+// Slide 05 — Research Response
+// Clean orbit-core version, Persian-first, low text
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const html = /* html */`
 <style>
-/* ── Slide 05 scoped styles ─────────────────────────────────────────────── */
+/* ═══════════════════════════════════════════════════════════════
+   Slide 05 — Research Response to Gaps
+   Clean orbit-core version
+   ═══════════════════════════════════════════════════════════════ */
+
 .obj-canvas {
   position: relative;
-  width: 100%; height: 100%;
-  background: linear-gradient(145deg, #faf6f0 0%, #f2e8de 55%, #ede0d2 100%);
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   font-family: 'Vazirmatn', 'Tahoma', 'Arial', sans-serif;
+  background:
+    radial-gradient(circle at 50% 47%, rgba(125,157,156,0.18), transparent 30%),
+    radial-gradient(circle at 18% 82%, rgba(201,162,126,0.14), transparent 30%),
+    radial-gradient(circle at 82% 16%, rgba(125,157,156,0.10), transparent 26%),
+    linear-gradient(145deg, #faf6f0 0%, #f2e8de 55%, #ede0d2 100%);
+}
+
+.obj-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(216,202,189,0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(216,202,189,0.15) 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: radial-gradient(circle at 50% 52%, black 0%, transparent 78%);
+  opacity: 0.48;
 }
 
 /* Header */
 .obj-header {
   position: absolute;
-  top: 40px; right: 68px;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
-  z-index: 10;
+  top: 42px;
+  right: 68px;
+  z-index: 20;
+  direction: rtl;
+  text-align: right;
 }
+
 .obj-eyebrow {
-  font-size: 13px; font-weight: 700; letter-spacing: 0.12em;
-  color: #7D9D9C; text-transform: uppercase;
-}
-.obj-title-fa {
-  font-size: 26px; font-weight: 800; color: #463F3A; line-height: 1.25; text-align: right;
-}
-.obj-title-en {
-  font-size: 14px; font-weight: 500; color: #B7A99A;
-  letter-spacing: 0.04em; direction: ltr;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(216,202,189,0.82);
+  background: rgba(250,246,240,0.72);
+  color: rgba(107,98,91,0.70);
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
 }
 
-/* ── Two column body ─────────────────────────────────────────────────────── */
-.obj-body {
+.obj-title {
+  margin: 18px 0 0 0;
+  color: #463F3A;
+  font-size: 48px;
+  line-height: 1.12;
+  font-weight: 950;
+  letter-spacing: -0.04em;
+}
+
+.obj-subtitle {
+  margin: 10px 0 0 0;
+  color: #6B625B;
+  font-size: 19px;
+  font-weight: 620;
+}
+
+/* Main stage */
+.obj-stage {
   position: absolute;
-  top: 120px; left: 52px; right: 52px; bottom: 52px;
-  display: grid;
-  grid-template-columns: 1fr 4px 1fr;
-  gap: 0 0;
+  left: 70px;
+  right: 70px;
+  top: 132px;
+  bottom: 124px;
+  z-index: 5;
 }
 
-/* Divider */
-.obj-divider {
+.obj-field {
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  width: 980px;
+  height: 610px;
+  transform: translate(-50%, -50%);
+}
+
+/* Orbit SVG */
+.obj-orbit-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  background: linear-gradient(to bottom,
-    transparent 0%, rgba(183,169,154,0.25) 15%,
-    rgba(183,169,154,0.25) 85%, transparent 100%);
-  border-radius: 2px;
+  height: 100%;
+  overflow: visible;
   opacity: 0;
 }
 
-/* ── LEFT: Objectives ────────────────────────────────────────────────────── */
-.obj-left {
-  padding-right: 40px;
-  display: flex; flex-direction: column; gap: 0;
-}
-.obj-col-label {
-  font-size: 12px; font-weight: 800; letter-spacing: 0.12em;
-  text-transform: uppercase; margin-bottom: 18px;
-  display: flex; align-items: center; gap: 10px;
-}
-.obj-col-label.amber { color: #C9A27E; }
-.obj-col-label.teal  { color: #7D9D9C; }
-.obj-col-label .label-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  flex-shrink: 0;
-}
-.obj-col-label.amber .label-dot { background: #C9A27E; }
-.obj-col-label.teal  .label-dot { background: #7D9D9C; }
-
-.obj-item {
-  display: flex; align-items: flex-start; gap: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba(183,169,154,0.18);
-  opacity: 0; transform: translateX(20px);
-  text-align: right; direction: rtl;
-}
-.obj-item:last-child { border-bottom: none; }
-
-.obj-num {
-  flex-shrink: 0;
-  width: 30px; height: 30px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px; font-weight: 800; color: #fff;
-  margin-top: 3px;
-}
-.obj-item.amb .obj-num { background: #C9A27E; }
-.obj-item.tea .obj-num { background: #7D9D9C; }
-
-.obj-text { flex: 1; }
-.obj-text h3 {
-  font-size: 14.5px; font-weight: 800; color: #463F3A; margin: 0 0 5px;
-  line-height: 1.4;
-}
-.obj-text p {
-  font-size: 12.5px; line-height: 1.65; color: #6B625B; margin: 0;
-}
-.obj-text em {
-  font-size: 11px; color: #B7A99A; direction: ltr;
-  display: block; margin-top: 3px; font-style: italic;
+.obj-orbit-path {
+  fill: none;
+  stroke: rgba(201,162,126,0.30);
+  stroke-width: 1.8;
+  stroke-dasharray: 10 10;
 }
 
-/* ── RIGHT: Contributions (mirrored layout) ──────────────────────────────── */
-.obj-right {
-  padding-left: 40px;
-  display: flex; flex-direction: column; gap: 0;
-}
-.obj-right .obj-item {
-  direction: rtl; text-align: right;
-  transform: translateX(-20px);
+.obj-orbit-path.teal {
+  stroke: rgba(125,157,156,0.32);
 }
 
-/* ── Bottom banner ───────────────────────────────────────────────────────── */
-.obj-banner {
+.obj-orbit-path.soft {
+  stroke: rgba(216,202,189,0.35);
+  stroke-width: 1.2;
+  stroke-dasharray: 7 9;
+}
+
+/* Central core */
+.obj-core {
   position: absolute;
-  bottom: 28px; left: 52px; right: 52px;
-  background: linear-gradient(90deg, rgba(125,157,156,0.12), rgba(201,162,126,0.10));
-  border: 1.5px solid rgba(183,169,154,0.28);
-  border-radius: 12px;
-  padding: 13px 24px;
-  display: flex; align-items: center; justify-content: space-between;
-  opacity: 0; transform: translateY(14px);
+  left: 50%;
+  top: 50%;
+  width: 318px;
+  height: 318px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 37%, rgba(250,246,240,0.98), rgba(241,232,222,0.88) 58%, rgba(201,162,126,0.18) 100%);
+  border: 1.8px solid rgba(216,202,189,0.88);
+  box-shadow:
+    0 28px 84px rgba(70,63,58,0.18),
+    0 0 0 16px rgba(250,246,240,0.42),
+    0 0 0 34px rgba(125,157,156,0.055),
+    inset 0 0 0 1px rgba(255,255,255,0.52);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+  opacity: 0;
 }
-.obj-banner p {
-  margin: 0; font-size: 13px; line-height: 1.7;
-  color: #463F3A; font-weight: 600; text-align: right; direction: rtl;
+
+.obj-core::before {
+  content: "";
+  position: absolute;
+  inset: 24px;
+  border-radius: 50%;
+  border: 1px dashed rgba(125,157,156,0.32);
+  animation: obj-spin 20s linear infinite;
 }
-.obj-banner strong { color: #7D9D9C; }
-.obj-banner .slide-id {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-  color: rgba(70,63,58,0.30); text-transform: uppercase;
-  flex-shrink: 0; margin-left: 20px;
+
+.obj-core::after {
+  content: "";
+  position: absolute;
+  inset: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,162,126,0.25);
+}
+
+@keyframes obj-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.obj-core-text {
+  position: relative;
+  text-align: center;
+  direction: rtl;
+  z-index: 3;
+}
+
+.obj-core-kicker {
+  color: #B7A99A;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-bottom: 13px;
+}
+
+.obj-core-main {
+  color: #463F3A;
+  font-size: 34px;
+  font-weight: 1000;
+  line-height: 1.16;
+}
+
+.obj-core-main span {
+  color: #7D9D9C;
+}
+
+.obj-core-sub {
+  margin-top: 13px;
+  color: #6B625B;
+  font-size: 14px;
+  font-weight: 760;
+  opacity: 0.82;
+}
+
+/* Satellite cards */
+.obj-satellite {
+  position: absolute;
+  width: 238px;
+  height: 150px;
+  border-radius: 28px;
+  border: 1px solid rgba(216,202,189,0.86);
+  background:
+    linear-gradient(145deg, rgba(250,246,240,0.90), rgba(241,232,222,0.72));
+  box-shadow:
+    0 22px 58px rgba(70,63,58,0.12),
+    inset 0 0 0 1px rgba(255,255,255,0.44);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  direction: rtl;
+  text-align: center;
+  z-index: 12;
+  opacity: 0;
+}
+
+.obj-satellite::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sat-color, #C9A27E);
+  box-shadow: 0 0 0 7px rgba(201,162,126,0.10);
+}
+
+.obj-satellite.teal {
+  --sat-color: #7D9D9C;
+}
+
+.obj-satellite.amber {
+  --sat-color: #C9A27E;
+}
+
+.obj-sat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: rgba(250,246,240,0.66);
+  border: 1px solid rgba(216,202,189,0.78);
+}
+
+.obj-sat-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.obj-sat-title {
+  color: #463F3A;
+  font-size: 21px;
+  font-weight: 1000;
+  line-height: 1.15;
+}
+
+.obj-sat-sub {
+  color: #6B625B;
+  font-size: 12.8px;
+  font-weight: 720;
+  line-height: 1.45;
+  opacity: 0.78;
+  max-width: 176px;
+}
+
+/* Satellite positions */
+.obj-sat-1 {
+  left: calc(50% - 119px);
+  top: 4px;
+}
+
+.obj-sat-2 {
+  right: 34px;
+  top: calc(50% - 75px);
+}
+
+.obj-sat-3 {
+  left: calc(50% - 119px);
+  bottom: 4px;
+}
+
+.obj-sat-4 {
+  left: 34px;
+  top: calc(50% - 75px);
+}
+
+.obj-gap-tags {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 980px;
+  height: 610px;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  pointer-events: none;
+}
+
+.obj-gap-tag {
+  position: absolute;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(216,202,189,0.78);
+  background: rgba(250,246,240,0.78);
+  color: rgba(107,98,91,0.80);
+  font-size: 12.5px;
+  font-weight: 850;
+  direction: rtl;
+  opacity: 0;
+  box-shadow: 0 8px 24px rgba(70,63,58,0.06);
+  white-space: nowrap;
+
+  /* مرکز هر بلوک روی نقطه تقاطع قرار بگیرد */
+  transform: translate(-50%, -50%);
+}
+
+/* چهار نقطه تقاطع دو بیضی */
+.obj-tag-1 {
+  left: 690px;
+  top: 113px;
+}
+
+.obj-tag-2 {
+  left: 290px;
+  top: 113px;
+}
+
+.obj-tag-3 {
+  left: 690px;
+  top: 497px;
+}
+
+.obj-tag-4 {
+  left: 290px;
+  top: 497px;
+}
+
+/* Outcome strip */
+.obj-outcome-strip {
+  position: absolute;
+  left: 70px;
+  right: 70px;
+  bottom: 30px;
+  height: 72px;
+  border-radius: 26px;
+  border: 1px solid rgba(216,202,189,0.86);
+  background:
+    linear-gradient(90deg, rgba(125,157,156,0.12), rgba(201,162,126,0.12));
+  box-shadow:
+    0 18px 48px rgba(70,63,58,0.09),
+    inset 0 0 0 1px rgba(255,255,255,0.38);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.obj-outcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  direction: rtl;
+  color: #463F3A;
+  font-size: 22px;
+  font-weight: 1000;
+  border-left: 1px solid rgba(216,202,189,0.52);
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.obj-outcome:last-child {
+  border-left: none;
+}
+
+.obj-outcome span {
+  color: #7D9D9C;
+  margin-left: 8px;
+}
+
+/* Click hint */
+.obj-click-hint {
+  position: absolute;
+  left: 76px;
+  bottom: 112px;
+  color: rgba(70,63,58,0.34);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  z-index: 30;
 }
 </style>
 
 <div class="slide-canvas obj-canvas">
-  <div class="soft-grid" style="opacity:0.3"></div>
-  <div class="warm-orb orb-one"></div>
-  <div class="warm-orb orb-two"></div>
 
-  <!-- ── HEADER ── -->
-  <div class="obj-header" dir="rtl">
+  <!-- Header -->
+  <div class="obj-header">
     <span class="obj-eyebrow">۰۵ / اهداف و مشارکت‌ها</span>
-    <h2 class="obj-title-fa">اهداف پژوهش و مشارکت‌های علمی</h2>
-    <span class="obj-title-en">Research Objectives &amp; Contributions</span>
+    <h2 class="obj-title">پاسخ پژوهش به شکاف‌ها</h2>
+    <p class="obj-subtitle">یک چارچوب یادگیری‌محور، ایمن و قابل‌اجرا</p>
   </div>
 
-  <!-- ── BODY ── -->
-  <div class="obj-body">
+  <!-- Central stage -->
+  <div class="obj-stage">
+    <div class="obj-field">
 
-    <!-- LEFT: Objectives -->
-    <div class="obj-left" dir="rtl">
-      <div class="obj-col-label amber" dir="rtl">
-        <span class="label-dot"></span>اهداف پژوهش
+      <!-- Orbits -->
+      <svg class="obj-orbit-svg" viewBox="0 0 980 610" xmlns="http://www.w3.org/2000/svg">
+        <ellipse class="obj-orbit-path" cx="490" cy="305" rx="390" ry="224"/>
+        <ellipse class="obj-orbit-path teal" cx="490" cy="305" rx="280" ry="275"/>
+        <circle class="obj-orbit-path soft" cx="490" cy="305" r="192"/>
+      </svg>
+
+      <!-- Small gap tags -->
+      <div class="obj-gap-tags">
+        <div class="obj-gap-tag obj-tag-1">محیط دینامیکی</div>
+        <div class="obj-gap-tag obj-tag-2">پلتفرم سنگین</div>
+        <div class="obj-gap-tag obj-tag-3">ایمنی فعال</div>
+        <div class="obj-gap-tag obj-tag-4">فرمان قابل‌اجرا</div>
       </div>
 
-      <div class="obj-item amb">
-        <div class="obj-text">
-          <h3>ناوبری خودران در محیط دینامیکی داخلی بدون GPS</h3>
-          <p>طراحی سامانه‌ای که اسکوتر ۴-چرخ‌محرک را در محیط‌های داخلی پویا،
-          با موانع متحرک و بدون اتکا به موقعیت‌یاب ماهواره‌ای هدایت کند.</p>
-          <em>Autonomous indoor navigation without GPS in the presence of moving obstacles</em>
+      <!-- Core -->
+      <div class="obj-core">
+        <div class="obj-core-text">
+          <div class="obj-core-kicker">چارچوب پیشنهادی</div>
+          <div class="obj-core-main">
+            <span>LSTM-SAC</span><br/>
+            + سپر ایمنی
+          </div>
+          <div class="obj-core-sub">تصمیم‌گیری پیوسته با لایه محافظ</div>
         </div>
-        <div class="obj-num">۱</div>
       </div>
 
-      <div class="obj-item amb">
-        <div class="obj-text">
-          <h3>توسعه LSTM-SAC با حافظه زمانی</h3>
-          <p>توسعه الگوریتم Soft Actor–Critic با لایه LSTM برای استخراج وابستگی‌های
-          زمانی از داده‌های حسگری و تصمیم‌گیری پیوسته در شرایط دید محدود.</p>
-          <em>LSTM-augmented SAC for temporal reasoning and continuous action output</em>
+      <!-- Satellite 1 -->
+      <div class="obj-satellite obj-sat-1 amber">
+        <div class="obj-sat-icon">
+          <svg viewBox="0 0 32 32" fill="none">
+            <circle cx="8" cy="24" r="4" stroke="#7D9D9C" stroke-width="2"/>
+            <circle cx="24" cy="8" r="5" stroke="#C9A27E" stroke-width="2"/>
+            <path d="M10 22C14 16 18 14 22 10" stroke="#7D9D9C" stroke-width="2.4"
+                  stroke-linecap="round" stroke-dasharray="4 4"/>
+          </svg>
         </div>
-        <div class="obj-num">۲</div>
+        <div class="obj-sat-title">ناوبری هدف‌محور</div>
+        <div class="obj-sat-sub">حرکت به سمت هدف در محیط داخلی</div>
       </div>
 
-      <div class="obj-item amb">
-        <div class="obj-text">
-          <h3>ادغام سپر ایمنی رسمی با یادگیری تقویتی</h3>
-          <p>طراحی لایه محافظ مبتنی بر قیود فیزیکی که تضمین می‌کند خروجی
-          سیاست DRL در هیچ شرایطی از محدوده‌های ایمن تخطی نمی‌کند.</p>
-          <em>Formal safety shield ensuring constraint satisfaction at runtime</em>
+      <!-- Satellite 2 -->
+      <div class="obj-satellite obj-sat-2 teal">
+        <div class="obj-sat-icon">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="8" width="20" height="16" rx="4" stroke="#7D9D9C" stroke-width="2"/>
+            <path d="M10 16H22" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16 10V22" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="3" fill="#7D9D9C" opacity="0.55"/>
+          </svg>
         </div>
-        <div class="obj-num">۳</div>
+        <div class="obj-sat-title">حافظه زمانی</div>
+        <div class="obj-sat-sub">پردازش دنباله موانع با LSTM</div>
       </div>
 
-      <div class="obj-item amb">
-        <div class="obj-text">
-          <h3>آموزش تدریجی با Curriculum Learning</h3>
-          <p>طراحی برنامه آموزشی چندمرحله‌ای که پیچیدگی محیط را به‌تدریج
-          افزایش می‌دهد تا همگرایی پایدار و تعمیم‌پذیری بهتر حاصل شود.</p>
-          <em>Progressive curriculum learning for stable convergence in complex scenes</em>
+      <!-- Satellite 3 -->
+      <div class="obj-satellite obj-sat-3 amber">
+        <div class="obj-sat-icon">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 4L26 8V16C26 23 16 28 16 28C16 28 6 23 6 16V8L16 4Z"
+                  stroke="#7D9D9C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11 16L15 20L22 12" stroke="#C9A27E" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
-        <div class="obj-num">۴</div>
-      </div>
-    </div>
-
-    <!-- DIVIDER -->
-    <div class="obj-divider"></div>
-
-    <!-- RIGHT: Contributions -->
-    <div class="obj-right" dir="rtl">
-      <div class="obj-col-label teal" dir="rtl">
-        <span class="label-dot"></span>مشارکت‌های علمی
+        <div class="obj-sat-title">سپر ایمنی</div>
+        <div class="obj-sat-sub">کاهش ریسک فرمان‌های پرخطر</div>
       </div>
 
-      <div class="obj-item tea">
-        <div class="obj-text">
-          <h3>الگوریتم LSTM-SAC برای پلتفرم‌های سنگین</h3>
-          <p>اولین پیاده‌سازی SAC با حافظه LSTM بهینه‌سازی‌شده برای اسکوتر
-          برقی ۴WD با قیود دینامیکی جدی و فضای عمل پیوسته.</p>
-          <em>First LSTM-SAC implementation optimised for heavy 4WD mobility platforms</em>
+      <!-- Satellite 4 -->
+      <div class="obj-satellite obj-sat-4 teal">
+        <div class="obj-sat-icon">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="5" y="17" width="22" height="8" rx="3" stroke="#7D9D9C" stroke-width="2"/>
+            <circle cx="10" cy="26" r="2.5" fill="#463F3A" opacity="0.70"/>
+            <circle cx="22" cy="26" r="2.5" fill="#463F3A" opacity="0.70"/>
+            <path d="M8 10H24" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"/>
+            <path d="M11 7L8 10L11 13" stroke="#C9A27E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 7L24 10L21 13" stroke="#C9A27E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
-        <div class="obj-num">۱</div>
+        <div class="obj-sat-title">اعتبارسنجی عملی</div>
+        <div class="obj-sat-sub">از شبیه‌سازی تا اسکوتر واقعی</div>
       </div>
 
-      <div class="obj-item tea">
-        <div class="obj-text">
-          <h3>سپر ایمنی ترکیب‌شده با DRL</h3>
-          <p>لایه‌ای که در زمان اجرا فرمان‌های ناامن را تصحیح می‌کند، بدون
-          آن‌که در فرآیند آموزش سیاست دخالت کند.</p>
-          <em>Runtime safety layer decoupled from policy training</em>
-        </div>
-        <div class="obj-num">۲</div>
-      </div>
-
-      <div class="obj-item tea">
-        <div class="obj-text">
-          <h3>چارچوب محیط هدف‌محور با دینامیک واقعی</h3>
-          <p>تعریف محیط Goal-Conditioned با مدل دینامیکی کامل اسکوتر در
-          ROS-Gazebo و پیوند مستقیم با پلتفرم واقعی.</p>
-          <em>Goal-conditioned environment with full scooter dynamic model in ROS-Gazebo</em>
-        </div>
-        <div class="obj-num">۳</div>
-      </div>
-
-      <div class="obj-item tea">
-        <div class="obj-text">
-          <h3>ارزیابی شبیه‌سازی و پلتفرم واقعی</h3>
-          <p>اعتبارسنجی جامع با معیارهای کمی: نرخ موفقیت، کمینه فاصله ایمن،
-          همواری مسیر و زمان رسیدن — در شبیه‌ساز و اسکوتر واقعی.</p>
-          <em>Quantitative benchmarking in simulation and on the real scooter platform</em>
-        </div>
-        <div class="obj-num">۴</div>
-      </div>
     </div>
   </div>
 
-  <!-- ── BOTTOM BANNER ── -->
-  <div class="obj-banner">
-    <p>
-      این پژوهش برای اولین بار یک چارچوب <strong>LSTM-SAC + سپر ایمنی</strong>
-      را بر روی اسکوتر ۴WD با قیود دینامیکی واقعی در محیط داخلی دینامیکی ارزیابی می‌کند.
-    </p>
-    <span class="slide-id">۰۵ / Objectives</span>
+  <!-- Outcome strip -->
+  <div class="obj-outcome-strip">
+    <div class="obj-outcome"><span>●</span>تطبیقی</div>
+    <div class="obj-outcome"><span>●</span>ایمن</div>
+    <div class="obj-outcome"><span>●</span>روان</div>
+    <div class="obj-outcome"><span>●</span>قابل‌اجرا</div>
   </div>
+
+  <div class="obj-click-hint">click to reveal</div>
 </div>
 `;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Animation — staggered reveal, objectives left then contributions right
+// Animation
+// Step 0: header + core
+// Step 1: orbit + satellites
+// Step 2: outcome strip
 // ─────────────────────────────────────────────────────────────────────────────
+
 export function animate(slide) {
   if (!slide) return;
-  const q  = sel => slide.querySelector(sel);
+
+  const q = sel => slide.querySelector(sel);
   const qa = sel => [...slide.querySelectorAll(sel)];
+
+  slide.dataset.step = '0';
 
   gsap.killTweensOf(slide.querySelectorAll('*'));
 
-  // Initial state
-  gsap.set(q('.obj-header'),   { opacity: 0, y: -16 });
-  gsap.set(q('.obj-divider'),  { opacity: 0 });
-  gsap.set(qa('.obj-item'),    { opacity: 0 });
-  gsap.set(qa('.obj-col-label'), { opacity: 0, y: 8 });
-  gsap.set(q('.obj-banner'),   { opacity: 0, y: 14 });
+  gsap.set(q('.obj-header'), {
+    opacity: 0,
+    y: -18
+  });
 
-  const leftItems  = qa('.obj-left  .obj-item');
-  const rightItems = qa('.obj-right .obj-item');
+  gsap.set(q('.obj-orbit-svg'), {
+    opacity: 0
+  });
 
-  gsap.set(leftItems,  { x: 20 });
-  gsap.set(rightItems, { x: -20 });
+  gsap.set(q('.obj-core'), {
+    opacity: 0,
+    scale: 0.82,
+    xPercent: -50,
+    yPercent: -50
+  });
+
+  gsap.set(qa('.obj-satellite'), {
+    opacity: 0,
+    y: 24,
+    scale: 0.92
+  });
+
+  gsap.set(qa('.obj-gap-tag'), {
+    opacity: 0,
+    y: 10
+  });
+
+  gsap.set(q('.obj-outcome-strip'), {
+    opacity: 0,
+    y: 18
+  });
+
+  gsap.set(qa('.obj-outcome'), {
+    opacity: 0,
+    y: 14
+  });
+
+  gsap.set(q('.obj-click-hint'), {
+    opacity: 0
+  });
 
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-  // Header
-  tl.to(q('.obj-header'), { opacity: 1, y: 0, duration: 0.6 }, 0.1);
+  tl.to(q('.obj-header'), {
+    opacity: 1,
+    y: 0,
+    duration: 0.55
+  }, 0.1);
 
-  // Divider fades in
-  tl.to(q('.obj-divider'), { opacity: 1, duration: 0.8 }, 0.35);
+  tl.to(q('.obj-core'), {
+    opacity: 1,
+    scale: 1,
+    duration: 0.72,
+    ease: 'back.out(1.85)'
+  }, 0.50);
 
-  // Column labels
-  tl.to(qa('.obj-col-label'), { opacity: 1, y: 0, duration: 0.45, stagger: 0.08 }, 0.4);
+  tl.to(q('.obj-click-hint'), {
+    opacity: 1,
+    duration: 0.35
+  }, 1.05);
+}
 
-  // Left items stagger
-  tl.to(leftItems, {
-    opacity: 1, x: 0, duration: 0.5, stagger: 0.13,
-  }, 0.6);
+export function onClick(slide) {
+  if (!slide) return false;
 
-  // Right items stagger (slightly offset from left)
-  tl.to(rightItems, {
-    opacity: 1, x: 0, duration: 0.5, stagger: 0.13,
-  }, 0.75);
+  const q = sel => slide.querySelector(sel);
+  const qa = sel => [...slide.querySelectorAll(sel)];
 
-  // Banner last
-  tl.to(q('.obj-banner'), { opacity: 1, y: 0, duration: 0.55 }, 1.65);
+  const step = Number(slide.dataset.step || '0');
+
+  // Step 1 — reveal orbit, gap tags, and research components
+  if (step === 0) {
+    gsap.to(q('.obj-orbit-svg'), {
+      opacity: 1,
+      duration: 0.60,
+      ease: 'power3.out'
+    });
+
+    gsap.to(qa('.obj-gap-tag'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.38,
+      stagger: 0.08,
+      delay: 0.10,
+      ease: 'power3.out'
+    });
+
+    gsap.to(qa('.obj-satellite'), {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      duration: 0.56,
+      stagger: 0.13,
+      delay: 0.20,
+      ease: 'back.out(1.55)'
+    });
+
+    slide.dataset.step = '1';
+    return true;
+  }
+
+  // Step 2 — reveal final outcome strip
+  if (step === 1) {
+    gsap.to(q('.obj-outcome-strip'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.50,
+      ease: 'power3.out'
+    });
+
+    gsap.to(qa('.obj-outcome'), {
+      opacity: 1,
+      y: 0,
+      duration: 0.38,
+      stagger: 0.08,
+      delay: 0.18,
+      ease: 'power3.out'
+    });
+
+    gsap.to(q('.obj-click-hint'), {
+      opacity: 0,
+      duration: 0.25
+    });
+
+    slide.dataset.step = '2';
+    return true;
+  }
+
+  return false;
 }

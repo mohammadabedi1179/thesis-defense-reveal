@@ -659,24 +659,24 @@
 /* Final callout positions outside the map */
 .reveal .slides > section.intro-slide.present .intro-canvas .ic-obstacles,
 .intro-canvas .ic-obstacles {
-  top: 210px !important;
+  top: 280px !important;
   bottom: auto !important;
 }
 
 .reveal .slides > section.intro-slide.present .intro-canvas .ic-realtime,
 .intro-canvas .ic-realtime {
-  top: 350px !important;
+  top: 420px !important;
   bottom: auto !important;
 }
 
 .reveal .slides > section.intro-slide.present .intro-canvas .ic-safety,
 .intro-canvas .ic-safety {
-  top: 490px !important;
+  top: 560px !important;
   bottom: auto !important;
 }
 
 .reveal .slides > section.intro-slide.present .intro-canvas .ic-gps,
 .intro-canvas .ic-gps {
-  top: 630px !important;
+  top: 700px !important;
   bottom: auto !important;
 }

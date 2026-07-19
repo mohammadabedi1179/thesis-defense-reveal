@@ -43,7 +43,7 @@ export const html = /* html */`
   </div>
 
   <div class="pov-nav-hint" dir="rtl">
-    برای خروج از نمای اسکوتر <kbd>فاصله</kbd> را فشار دهید
+    ادامه به صورت خودکار · برای رد شدن سریع‌تر <kbd>فاصله</kbd> را فشار دهید
   </div>
 
 </div>

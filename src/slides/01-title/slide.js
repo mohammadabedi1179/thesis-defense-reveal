@@ -67,12 +67,12 @@ export const html = /* html */`
 
   <div class="ts-titles title-anim" dir="rtl">
     <h1 class="ts-fa-title">
-      ناوبری خودران اسکوتر برقی
-      <br/>در محیط‌های دینامیکی بر پایه
-      <br/><span class="ts-accent">یادگیری تقویتی عمیق ایمن</span>
+      ناوبری خودران اسکوتر چهارچرخ
+      <br/>محرک در محیط‌های پویا بر پایه
+      <br/><span class="ts-accent">یادگیری تقویتی</span>
     </h1>
     <p class="ts-en-title" dir="ltr">
-      Safe Deep Reinforcement Learning for Autonomous Navigation of an Electric Scooter
+      Autonomous Navigation of a Four-Wheel-Drive Scooter in Dynamic Environments Using Reinforcement Learning
     </p>
   </div>
 
@@ -90,7 +90,6 @@ export const html = /* html */`
 
   <div class="ts-bottom title-anim" dir="rtl">
     <span class="ts-index">۰۱ &nbsp;/&nbsp; شروع دفاعیه</span>
-    <span class="ts-hint">برای شروع کلیک کنید یا <kbd>فاصله</kbd> را فشار دهید</span>
   </div>
 
 </div>
