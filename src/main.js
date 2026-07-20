@@ -3,7 +3,7 @@ import 'reveal.js/dist/reveal.css';
 import gsap from 'gsap';
 
 import './shared.css';
-import { preloadCinematicScene, playCinematic, playCinematic2, playCinematic3, playCinematic4, playCinematic5, playCinematic6, exitCinematic, hideMontageOverlays } from './scooter-scene.js';
+import { preloadCinematicScene, playCinematic, playCinematic2, playCinematic3, playCinematic4, playCinematic5, playCinematic6, playCinematic7, exitCinematic, hideMontageOverlays } from './scooter-scene.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SLIDE REGISTRY — explicit imports, zero magic
@@ -13,49 +13,52 @@ import * as Slide01 from './slides/01-title/slide.js';
 import * as Slide02 from './slides/02-agenda/slide.js';
 import * as Slide03 from './slides/03-introduction/slide.js';
 import * as Slide04 from './slides/04-research-gap/slide.js';
-import * as Slide05 from './slides/05-objectives/slide.js';
-import * as Slide06 from './slides/06-rl-background/slide.js';
-import * as Slide07 from './slides/07-architecture/slide.js';
-import * as Slide08 from './slides/08-simulation-training/slide.js';
-import * as Slide09 from './slides/09-observation/slide.js';
-import * as Slide10 from './slides/10-LSTM-SAC/slide.js';
-import * as Slide11 from './slides/11-safety-shield/slide.js';
-import * as Slide12 from './slides/12-training-procedure/slide.js';
-import * as Slide13 from './slides/13-training-results/slide.js';
-import * as Slide14 from './slides/14-evaluation-comparison/slide.js';
-import * as Slide15 from './slides/15-practical-system-architecture/slide.js';
-import * as Slide16 from './slides/16-real-observation-pipeline/slide.js';
-import * as Slide17 from './slides/17-real-policy-command-execution/slide.js';
-import * as Slide18 from './slides/18-real-subsystem-validation/slide.js';
-import * as Slide19 from './slides/19-real-results-validation/slide.js';
-import * as Slide20 from './slides/20-limitations-lessons-learned/slide.js';
-import * as Slide21 from './slides/21-achievements-objectives-future-work/slide.js';
-import * as Slide22 from './slides/22-thank-you/slide.js';
-import * as Slide23 from './slides/23-questions/slide.js';
+import * as Slide05 from './slides/05-method-selection-lstm-sac/slide.js';
+import * as Slide06 from './slides/06-objectives/slide.js';
+import * as Slide07 from './slides/07-rl-background/slide.js';
+import * as Slide08 from './slides/08-architecture/slide.js';
+import * as Slide09 from './slides/09-simulation-training/slide.js';
+import * as Slide10 from './slides/10-observation/slide.js';
+import * as Slide11 from './slides/11-LSTM-SAC/slide.js';
+import * as Slide12 from './slides/12-safety-shield/slide.js';
+import * as Slide13 from './slides/13-training-procedure/slide.js';
+import * as Slide14 from './slides/14-training-results/slide.js';
+import * as Slide15 from './slides/15-evaluation-comparison/slide.js';
+import * as Slide16 from './slides/16-practical-system-architecture/slide.js';
+import * as Slide17 from './slides/17-real-observation-pipeline/slide.js';
+import * as Slide18 from './slides/18-real-policy-command-execution/slide.js';
+import * as Slide19 from './slides/19-real-subsystem-validation/slide.js';
+import * as Slide20 from './slides/20-real-results-validation/slide.js';
+import * as Slide21 from './slides/21-limitations-lessons-learned/slide.js';
+import * as Slide22 from './slides/22-achievements-objectives-future-work/slide.js';
+import * as Slide23 from './slides/23-thank-you/slide.js';
+import * as Slide24 from './slides/24-questions/slide.js';
+
 
 import Config01 from './slides/01-title/config.json';
 import Config02 from './slides/02-agenda/config.json';
 import Config03 from './slides/03-introduction/config.json';
 import Config04 from './slides/04-research-gap/config.json';
-import Config05 from './slides/05-objectives/config.json';
-import Config06 from './slides/06-rl-background/config.json';
-import Config07 from './slides/07-architecture/config.json';
-import Config08 from './slides/08-simulation-training/config.json';
-import Config09 from './slides/09-observation/config.json';
-import Config10 from './slides/10-LSTM-SAC/config.json';
-import Config11 from './slides/11-safety-shield/config.json';
-import Config12 from './slides/12-training-procedure/config.json';
-import Config13 from './slides/13-training-results/config.json';
-import Config14 from './slides/14-evaluation-comparison/config.json';
-import Config15 from './slides/15-practical-system-architecture/config.json';
-import Config16 from './slides/16-real-observation-pipeline/config.json';
-import Config17 from './slides/17-real-policy-command-execution/config.json';
-import Config18 from './slides/18-real-subsystem-validation/config.json';
-import Config19 from './slides/19-real-results-validation/config.json';
-import Config20 from './slides/20-limitations-lessons-learned/config.json';
-import Config21 from './slides/21-achievements-objectives-future-work/config.json';
-import Config22 from './slides/22-thank-you/config.json';
-import Config23 from './slides/23-questions/config.json';
+import Config05 from './slides/05-method-selection-lstm-sac/config.json';
+import Config06 from './slides/06-objectives/config.json';
+import Config07 from './slides/07-rl-background/config.json';
+import Config08 from './slides/08-architecture/config.json';
+import Config09 from './slides/09-simulation-training/config.json';
+import Config10 from './slides/10-observation/config.json';
+import Config11 from './slides/11-LSTM-SAC/config.json';
+import Config12 from './slides/12-safety-shield/config.json';
+import Config13 from './slides/13-training-procedure/config.json';
+import Config14 from './slides/14-training-results/config.json';
+import Config15 from './slides/15-evaluation-comparison/config.json';
+import Config16 from './slides/16-practical-system-architecture/config.json';
+import Config17 from './slides/17-real-observation-pipeline/config.json';
+import Config18 from './slides/18-real-policy-command-execution/config.json';
+import Config19 from './slides/19-real-subsystem-validation/config.json';
+import Config20 from './slides/20-real-results-validation/config.json';
+import Config21 from './slides/21-limitations-lessons-learned/config.json';
+import Config22 from './slides/22-achievements-objectives-future-work/config.json';
+import Config23 from './slides/23-thank-you/config.json';
+import Config24 from './slides/24-questions/config.json';
 
 
 const SLIDES = [
@@ -82,7 +85,7 @@ const SLIDES = [
   { config: Config21, ...Slide21 },
   { config: Config22, ...Slide22 },
   { config: Config23, ...Slide23 },
-
+  { config: Config24, ...Slide24 },
 
 
 ];
@@ -457,6 +460,39 @@ async function runCinematicTransition6() {
   });
 }
 
+async function runCinematicTransition7() {
+  if (blocked) return;
+
+  blocked  = true;
+  appState = STATES.PLAYING;
+
+  await startCinematicPreload();
+
+  const s19 = deck.getCurrentSlide();
+  await new Promise(res =>
+    gsap.to(s19, {
+      scale: 1.06, opacity: 0, duration: 0.55, ease: 'power2.in', onComplete: res,
+    })
+  );
+
+  await playCinematic7({
+    onPOVReady: () => {
+      deck.next();
+
+      gsap.set(s19, { opacity: 1, scale: 1, clearProps: 'transform' });
+
+      const s20 = deck.getCurrentSlide();
+      if (s20) {
+        gsap.set(s20, { opacity: 1, scale: 1, visibility: 'visible' });
+        moduleMap[s20?.dataset?.state]?.animate?.(s20);
+      }
+
+      appState = STATES.SLIDE;
+      blocked  = false;
+    },
+  });
+}
+
 async function exitPOVMode() {
   if (blocked) return;
 
@@ -552,6 +588,10 @@ async function handleAdvance() {
     } else if (h === 13) {
       // Slide 14 (evaluation comparison) → cinematic → Slide 15 (practical implementation)
       runCinematicTransition6();
+
+    } else if (h === 18) {
+      // Slide 19 (real results validation) → cinematic → Slide 20 (limitations/lessons)
+      runCinematicTransition7();
 
     } else {
       deck.next();

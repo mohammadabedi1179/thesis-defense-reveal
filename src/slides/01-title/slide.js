@@ -172,11 +172,11 @@ function initSACCanvas() {
     allNodes.push(n); return n;
   }
 
-  // Fixed: 14 dots in 2 rows of 7
+  // Fixed: 15 dots in 3 rows of 5
   const fixedNodes = [];
-  { const cols=7, rows=2, spX=(bx.fixed.w-28)/(cols-1);
+  { const cols=5, rows=3, spX=(bx.fixed.w-28)/(cols-1);
     for (let r=0; r<rows; r++) for (let c=0; c<cols; c++)
-      fixedNodes.push(mkN(bx.fixed.x+14+c*spX, bx.fixed.y+50+r*19, 4.2, C.teal)); }
+      fixedNodes.push(mkN(bx.fixed.x+14+c*spX, bx.fixed.y+48+r*16, 4.2, C.teal)); }
 
   // Obstacles: 10 slots, 2×5 grid
   const obsNodes = [];
@@ -415,13 +415,13 @@ function initSACCanvas() {
 
     // ── Labels ───────────────────────────────────────────────────
     lbl('ویژگی‌های ثابت',      bx.fixed.cx, bx.fixed.y+14, 11, 800, C.teal);
-    lbl('fixed · 14D',          bx.fixed.cx, bx.fixed.y+27,  9.5, 600, C.muted);
+    lbl('fixed · 15D',          bx.fixed.cx, bx.fixed.y+27,  9.5, 600, C.muted);
     lbl('دنباله موانع',         bx.obs.cx,   bx.obs.y+14,   11, 800, C.accent);
     lbl('obstacles · 10 × 5D',  bx.obs.cx,   bx.obs.y+27,    9.5, 600, C.muted);
     lbl('LSTM Encoder',          bx.lstm.cx,  bx.lstm.y+14,  12.5, 900, C.teal);
     lbl('hidden = 64  ·  layers = 1', bx.lstm.cx, bx.lstm.y+27, 9.5, 600, C.muted);
     lbl('Concat',               bx.cat.cx,   bx.cat.cy-9,   13, 900, C.amber);
-    lbl('14D + 64D → 78D',      bx.cat.cx,   bx.cat.cy+9,    9.5, 600, C.muted);
+    lbl('15D + 64D → 79D',      bx.cat.cx,   bx.cat.cy+9,    9.5, 600, C.muted);
     lbl('Actor',                bx.actor.cx, bx.actor.y+15, 12, 900, C.teal);
     lbl('256 → 256',            bx.actor.cx, bot(bx.actor)-13, 9, 500, C.muted);
     lbl('Critic Q₁',            bx.q1.cx,    bx.q1.y+15,    12, 900, C.q1);

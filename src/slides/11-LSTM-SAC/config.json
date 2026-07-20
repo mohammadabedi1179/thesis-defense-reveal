@@ -1,0 +1,6 @@
+{
+  "order": 11,
+  "state": "lstm-sac-architecture",
+  "transition": "none",
+  "title": "معماری LSTM-SAC"
+}

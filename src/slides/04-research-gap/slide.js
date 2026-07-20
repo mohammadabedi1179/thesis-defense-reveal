@@ -1,17 +1,7 @@
 import gsap from 'gsap';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Slide 04 — Research Gap
-// Minimal, keyword-based, defense-friendly version
-// ─────────────────────────────────────────────────────────────────────────────
-
 export const html = /* html */`
 <style>
-/* ═══════════════════════════════════════════════════════════════
-   Slide 04 — Research Gap
-   Minimal keyword-based layout
-   ═══════════════════════════════════════════════════════════════ */
-
 .rg-canvas {
   position: relative;
   width: 100%;
@@ -24,7 +14,6 @@ export const html = /* html */`
     linear-gradient(145deg, #faf6f0 0%, #f2e8de 56%, #ede0d2 100%);
 }
 
-/* Header */
 .rg-header {
   position: absolute;
   top: 42px;
@@ -44,13 +33,12 @@ export const html = /* html */`
   color: rgba(107,98,91,0.70);
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.06em;
 }
 
 .rg-title {
   margin: 18px 0 0 0;
   color: #463F3A;
-  font-size: 48px;
+  font-size: 46px;
   line-height: 1.15;
   font-weight: 900;
   letter-spacing: -0.035em;
@@ -63,7 +51,6 @@ export const html = /* html */`
   font-weight: 550;
 }
 
-/* Main body */
 .rg-body {
   position: absolute;
   left: 62px;
@@ -71,23 +58,18 @@ export const html = /* html */`
   top: 150px;
   bottom: 68px;
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
+  grid-template-columns: 1fr 1fr;
   gap: 34px;
   align-items: center;
 }
 
-/* Matrix panel */
 .rg-matrix-panel {
   position: relative;
   height: 600px;
-  align-self: center;
   border-radius: 30px;
   border: 1px solid rgba(216,202,189,0.88);
-  background:
-    linear-gradient(145deg, rgba(250,246,240,0.74), rgba(241,232,222,0.62));
-  box-shadow:
-    0 26px 70px rgba(70,63,58,0.11),
-    inset 0 0 0 1px rgba(255,255,255,0.38);
+  background: linear-gradient(145deg, rgba(250,246,240,0.74), rgba(241,232,222,0.62));
+  box-shadow: 0 26px 70px rgba(70,63,58,0.11), inset 0 0 0 1px rgba(255,255,255,0.38);
   overflow: hidden;
   opacity: 0;
   transform: translateX(-28px);
@@ -102,7 +84,6 @@ export const html = /* html */`
   color: rgba(107,98,91,0.72);
   font-size: 13px;
   font-weight: 850;
-  letter-spacing: 0.08em;
 }
 
 .rg-matrix-svg {
@@ -112,7 +93,6 @@ export const html = /* html */`
   height: 100%;
 }
 
-/* Gap panel */
 .rg-gap-panel {
   position: relative;
   display: flex;
@@ -131,11 +111,8 @@ export const html = /* html */`
   padding: 18px 22px;
   border-radius: 24px;
   border: 1px solid rgba(216,202,189,0.88);
-  background:
-    linear-gradient(145deg, rgba(250,246,240,0.82), rgba(241,232,222,0.68));
-  box-shadow:
-    0 18px 48px rgba(70,63,58,0.09),
-    inset 0 0 0 1px rgba(255,255,255,0.42);
+  background: linear-gradient(145deg, rgba(250,246,240,0.82), rgba(241,232,222,0.68));
+  box-shadow: 0 18px 48px rgba(70,63,58,0.09), inset 0 0 0 1px rgba(255,255,255,0.42);
   opacity: 0;
   transform: translateX(36px);
 }
@@ -151,8 +128,10 @@ export const html = /* html */`
   background: var(--gap-color, #C9A27E);
 }
 
+.rg-gap-card.teal { --gap-color: #7D9D9C; }
+.rg-gap-card.amber { --gap-color: #C9A27E; }
+
 .rg-gap-icon {
-  flex: 0 0 auto;
   width: 54px;
   height: 54px;
   border-radius: 18px;
@@ -160,22 +139,16 @@ export const html = /* html */`
   place-items: center;
   border: 1px solid rgba(216,202,189,0.75);
   background: rgba(250,246,240,0.64);
-}
-
-.rg-gap-icon svg {
-  width: 31px;
-  height: 31px;
-}
-
-.rg-gap-content {
-  flex: 1;
-  text-align: right;
+  flex: 0 0 auto;
+  color: #7D9D9C;
+  font-size: 22px;
+  font-weight: 950;
 }
 
 .rg-gap-title {
   margin: 0;
   color: #463F3A;
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 900;
   line-height: 1.2;
 }
@@ -183,20 +156,11 @@ export const html = /* html */`
 .rg-gap-keywords {
   margin-top: 7px;
   color: #6B625B;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   opacity: 0.76;
 }
 
-.rg-gap-card.teal {
-  --gap-color: #7D9D9C;
-}
-
-.rg-gap-card.amber {
-  --gap-color: #C9A27E;
-}
-
-/* Need banner */
 .rg-need-banner {
   position: absolute;
   left: 62px;
@@ -205,11 +169,8 @@ export const html = /* html */`
   min-height: 58px;
   border-radius: 20px;
   border: 1px solid rgba(216,202,189,0.86);
-  background:
-    linear-gradient(90deg, rgba(125,157,156,0.13), rgba(201,162,126,0.12));
-  box-shadow:
-    0 16px 44px rgba(70,63,58,0.08),
-    inset 0 0 0 1px rgba(255,255,255,0.36);
+  background: linear-gradient(90deg, rgba(125,157,156,0.13), rgba(201,162,126,0.12));
+  box-shadow: 0 16px 44px rgba(70,63,58,0.08), inset 0 0 0 1px rgba(255,255,255,0.36);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,14 +183,12 @@ export const html = /* html */`
   color: #463F3A;
   font-size: 21px;
   font-weight: 900;
-  letter-spacing: -0.02em;
 }
 
 .rg-need-text span {
   color: #7D9D9C;
 }
 
-/* Bottom small hint */
 .rg-click-hint {
   position: absolute;
   left: 70px;
@@ -241,60 +200,41 @@ export const html = /* html */`
   text-transform: uppercase;
 }
 
-/* Matrix SVG text */
 .rg-svg-text {
   font-family: Vazirmatn, Tahoma, Arial;
 }
 
-.rg-cell {
-  opacity: 0;
-}
+.rg-cell { opacity: 0; }
 
-.rg-row-label {
+.rg-head-text {
   fill: #463F3A;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
-.rg-row-sub {
-  fill: #B7A99A;
-  font-size: 10px;
-  font-weight: 700;
+.rg-small-text {
+  fill: #6B625B;
+  font-size: 11px;
+  font-weight: 650;
 }
 
-.rg-col-title {
+.rg-row-title {
   fill: #463F3A;
   font-size: 13px;
   font-weight: 850;
 }
 
-.rg-col-sub {
-  fill: #B7A99A;
-  font-size: 10px;
-  font-weight: 650;
-}
-
-.rg-dot-empty {
-  fill: none;
-  stroke: #B7A99A;
-  stroke-width: 3;
-  opacity: 0.72;
-}
-
-.rg-dot-half {
-  fill: #E0B37E;
-  opacity: 0.88;
-}
-
-.rg-dot-full {
-  fill: #7D9D9C;
-  opacity: 0.94;
-}
-
-.rg-legend-text {
+.rg-row-sub {
   fill: #6B625B;
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.rg-arrow-line {
+  stroke: #B7A99A;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  opacity: .70;
 }
 </style>
 
@@ -303,191 +243,149 @@ export const html = /* html */`
   <div class="warm-orb orb-one"></div>
   <div class="warm-orb orb-two"></div>
 
-  <!-- Header -->
   <div class="rg-header">
     <span class="rg-eyebrow">۰۴ / شکاف پژوهشی</span>
-    <h2 class="rg-title">شکاف پژوهشی</h2>
-    <p class="rg-subtitle">از روش‌های موجود تا نیاز پژوهش حاضر</p>
+    <h2 class="rg-title">شکاف پژوهشی و الزامات روش پیشنهادی</h2>
+    <p class="rg-subtitle">مسئله فقط رسیدن به هدف نیست؛ اجرای ایمن و قابل اعتماد روی سامانه واقعی است.</p>
   </div>
 
-  <!-- Body -->
   <div class="rg-body">
-
-    <!-- Left matrix -->
     <div class="rg-matrix-panel">
-      <div class="rg-matrix-title">مقایسه فشرده رویکردها</div>
+      <div class="rg-matrix-title">تبدیل شکاف‌ها به نیاز طراحی</div>
 
       <svg class="rg-matrix-svg" viewBox="0 0 760 660" xmlns="http://www.w3.org/2000/svg">
+        <rect x="38" y="82" width="684" height="460" rx="22"
+              fill="rgba(250,246,240,0.56)"
+              stroke="rgba(216,202,189,0.82)" stroke-width="1.4"/>
 
-        <!-- Background grid -->
-        <g opacity="0.38">
-          <rect x="38" y="82" width="684" height="460" rx="22"
-                fill="rgba(250,246,240,0.56)"
-                stroke="rgba(216,202,189,0.82)" stroke-width="1.4"/>
+        <line x1="270" y1="82" x2="270" y2="542" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
+        <line x1="500" y1="82" x2="500" y2="542" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
 
-          <line x1="210" y1="82" x2="210" y2="542" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
-          <line x1="380" y1="82" x2="380" y2="542" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
-          <line x1="550" y1="82" x2="550" y2="542" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
+        <line x1="38" y1="174" x2="722" y2="174" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
+        <line x1="38" y1="266" x2="722" y2="266" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
+        <line x1="38" y1="358" x2="722" y2="358" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
+        <line x1="38" y1="450" x2="722" y2="450" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
 
-          <line x1="38" y1="174" x2="722" y2="174" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
-          <line x1="38" y1="266" x2="722" y2="266" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
-          <line x1="38" y1="358" x2="722" y2="358" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
-          <line x1="38" y1="450" x2="722" y2="450" stroke="rgba(216,202,189,0.75)" stroke-width="1"/>
-        </g>
-
-        <!-- Highlight this work column -->
-        <rect x="550" y="82" width="172" height="460" rx="22"
-              fill="rgba(125,157,156,0.08)"
-              stroke="rgba(125,157,156,0.26)" stroke-width="1.2"/>
-
-        <!-- Column headers -->
         <g class="rg-svg-text">
-          <text x="124" y="118" text-anchor="middle" class="rg-col-title">روش‌های کلاسیک</text>
-          <text x="124" y="139" text-anchor="middle" class="rg-col-sub">APF / DWA / MPC</text>
-
-          <text x="295" y="118" text-anchor="middle" class="rg-col-title">DRL پایه</text>
-          <text x="295" y="139" text-anchor="middle" class="rg-col-sub">مدل‌های ساده‌تر</text>
-
-          <text x="636" y="118" text-anchor="middle" class="rg-col-title" fill="#7D9D9C">این پژوهش</text>
-          <text x="636" y="139" text-anchor="middle" class="rg-col-sub">LSTM-SAC + Shield</text>
+          <text x="615" y="120" text-anchor="middle" class="rg-head-text">شکاف</text>
+          <text x="385" y="120" text-anchor="middle" class="rg-head-text">الزام طراحی</text>
+          <text x="155" y="120" text-anchor="middle" class="rg-head-text">اثر در روش پیشنهادی</text>
         </g>
 
-        <!-- Row labels -->
-        <g class="rg-svg-text">
-          <text x="470" y="214" text-anchor="middle" class="rg-row-label">محیط دینامیکی</text>
-          <text x="470" y="235" text-anchor="middle" class="rg-row-sub">Dynamic scene</text>
+        <g class="rg-cell rg-svg-text">
+          <text x="615" y="212" text-anchor="middle" class="rg-row-title">محیط پویا</text>
+          <text x="615" y="235" text-anchor="middle" class="rg-row-sub">مانع متحرک و مسیر نامطمئن</text>
 
-          <text x="470" y="306" text-anchor="middle" class="rg-row-label">پلتفرم سنگین</text>
-          <text x="470" y="327" text-anchor="middle" class="rg-row-sub">Heavy platform</text>
+          <line x1="545" y1="220" x2="455" y2="220" class="rg-arrow-line"/>
+          <polygon points="455,220 465,214 465,226" fill="#B7A99A" opacity=".75"/>
 
-          <text x="470" y="398" text-anchor="middle" class="rg-row-label">ایمنی فعال</text>
-          <text x="470" y="419" text-anchor="middle" class="rg-row-sub">Runtime safety</text>
+          <text x="385" y="212" text-anchor="middle" class="rg-row-title">تصمیم‌گیری تطبیقی</text>
+          <text x="385" y="235" text-anchor="middle" class="rg-row-sub">واکنش لحظه‌ای به تغییر صحنه</text>
 
-          <text x="470" y="490" text-anchor="middle" class="rg-row-label">فرمان قابل‌اجرا</text>
-          <text x="470" y="511" text-anchor="middle" class="rg-row-sub">Executable command</text>
+          <line x1="315" y1="220" x2="225" y2="220" class="rg-arrow-line"/>
+          <polygon points="225,220 235,214 235,226" fill="#B7A99A" opacity=".75"/>
+
+          <text x="155" y="212" text-anchor="middle" class="rg-row-title">سیاست یادگیری‌محور</text>
+          <text x="155" y="235" text-anchor="middle" class="rg-row-sub">نه قاعده ثابت</text>
         </g>
 
-        <!-- Dots: Classical column -->
-        <g class="rg-cell">
-          <circle cx="124" cy="220" r="13" class="rg-dot-half"/>
-          <circle cx="124" cy="312" r="13" class="rg-dot-empty"/>
-          <circle cx="124" cy="404" r="13" class="rg-dot-half"/>
-          <circle cx="124" cy="496" r="13" class="rg-dot-half"/>
+        <g class="rg-cell rg-svg-text">
+          <text x="615" y="304" text-anchor="middle" class="rg-row-title">پلتفرم سنگین</text>
+          <text x="615" y="327" text-anchor="middle" class="rg-row-sub">اینرسی، تأخیر و محدودیت توقف</text>
+
+          <line x1="545" y1="312" x2="455" y2="312" class="rg-arrow-line"/>
+          <polygon points="455,312 465,306 465,318" fill="#B7A99A" opacity=".75"/>
+
+          <text x="385" y="304" text-anchor="middle" class="rg-row-title">فرمان نرم و پیوسته</text>
+          <text x="385" y="327" text-anchor="middle" class="rg-row-sub">سرعت خطی و زاویه‌ای قابل اعمال</text>
+
+          <line x1="315" y1="312" x2="225" y2="312" class="rg-arrow-line"/>
+          <polygon points="225,312 235,306 235,318" fill="#B7A99A" opacity=".75"/>
+
+          <text x="155" y="304" text-anchor="middle" class="rg-row-title">کنترل پیوسته</text>
+          <text x="155" y="327" text-anchor="middle" class="rg-row-sub">خروجی مستقیم [v, ω]</text>
         </g>
 
-        <!-- Dots: DRL column -->
-        <g class="rg-cell">
-          <circle cx="295" cy="220" r="13" class="rg-dot-half"/>
-          <circle cx="295" cy="312" r="13" class="rg-dot-empty"/>
-          <circle cx="295" cy="404" r="13" class="rg-dot-empty"/>
-          <circle cx="295" cy="496" r="13" class="rg-dot-half"/>
+        <g class="rg-cell rg-svg-text">
+          <text x="615" y="396" text-anchor="middle" class="rg-row-title">مشاهده ناقص</text>
+          <text x="615" y="419" text-anchor="middle" class="rg-row-sub">نویز، تأخیر و دید محدود حسگر</text>
+
+          <line x1="545" y1="404" x2="455" y2="404" class="rg-arrow-line"/>
+          <polygon points="455,404 465,398 465,410" fill="#B7A99A" opacity=".75"/>
+
+          <text x="385" y="396" text-anchor="middle" class="rg-row-title">حافظه زمانی</text>
+          <text x="385" y="419" text-anchor="middle" class="rg-row-sub">استفاده از تاریخچه مشاهده</text>
+
+          <line x1="315" y1="404" x2="225" y2="404" class="rg-arrow-line"/>
+          <polygon points="225,404 235,398 235,410" fill="#B7A99A" opacity=".75"/>
+
+          <text x="155" y="396" text-anchor="middle" class="rg-row-title">رمزگذار LSTM</text>
+          <text x="155" y="419" text-anchor="middle" class="rg-row-sub">برای موانع متحرک</text>
         </g>
 
-        <!-- Dots: This work column -->
-        <g class="rg-cell">
-          <circle cx="636" cy="220" r="13" class="rg-dot-full"/>
-          <circle cx="636" cy="312" r="13" class="rg-dot-full"/>
-          <circle cx="636" cy="404" r="13" class="rg-dot-full"/>
-          <circle cx="636" cy="496" r="13" class="rg-dot-full"/>
-        </g>
+        <g class="rg-cell rg-svg-text">
+          <text x="615" y="488" text-anchor="middle" class="rg-row-title">ایمنی عملی</text>
+          <text x="615" y="511" text-anchor="middle" class="rg-row-sub">تابع پاداش به‌تنهایی کافی نیست</text>
 
-        <!-- Legend -->
-        <g class="rg-svg-text" transform="translate(80, 590)">
-          <circle cx="0" cy="0" r="9" class="rg-dot-full"/>
-          <text x="18" y="4" class="rg-legend-text">زیاد</text>
+          <line x1="545" y1="496" x2="455" y2="496" class="rg-arrow-line"/>
+          <polygon points="455,496 465,490 465,502" fill="#B7A99A" opacity=".75"/>
 
-          <circle cx="94" cy="0" r="9" class="rg-dot-half"/>
-          <text x="112" y="4" class="rg-legend-text">متوسط</text>
+          <text x="385" y="488" text-anchor="middle" class="rg-row-title">کنترل ریسک زمان اجرا</text>
+          <text x="385" y="511" text-anchor="middle" class="rg-row-sub">قبل از اعمال فرمان</text>
 
-          <circle cx="210" cy="0" r="9" class="rg-dot-empty"/>
-          <text x="228" y="4" class="rg-legend-text">کم</text>
+          <line x1="315" y1="496" x2="225" y2="496" class="rg-arrow-line"/>
+          <polygon points="225,496 235,490 235,502" fill="#B7A99A" opacity=".75"/>
+
+          <text x="155" y="488" text-anchor="middle" class="rg-row-title">سپر ایمنی</text>
+          <text x="155" y="511" text-anchor="middle" class="rg-row-sub">لایه مستقل محافظتی</text>
         </g>
       </svg>
     </div>
 
-    <!-- Right gap cards -->
     <div class="rg-gap-panel">
-
       <div class="rg-gap-card amber">
-        <div class="rg-gap-icon">
-          <svg viewBox="0 0 32 32" fill="none">
-            <circle cx="11" cy="12" r="5" stroke="#C9A27E" stroke-width="2"/>
-            <circle cx="22" cy="10" r="4" stroke="#7D9D9C" stroke-width="2"/>
-            <path d="M5 25C7 20 15 20 17 25" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"/>
-            <path d="M17 24C19 20 26 20 28 24" stroke="#7D9D9C" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="rg-gap-icon">۱</div>
         <div class="rg-gap-content">
           <h3 class="rg-gap-title">محیط دینامیکی</h3>
-          <div class="rg-gap-keywords">موانع متحرک • مسیر نامطمئن</div>
+          <div class="rg-gap-keywords">موانع متحرک • مسیر نامطمئن • تصمیم لحظه‌ای</div>
         </div>
       </div>
 
       <div class="rg-gap-card teal">
-        <div class="rg-gap-icon">
-          <svg viewBox="0 0 32 32" fill="none">
-            <rect x="6" y="12" width="20" height="10" rx="3" stroke="#7D9D9C" stroke-width="2"/>
-            <circle cx="10" cy="24" r="3" stroke="#463F3A" stroke-width="2"/>
-            <circle cx="22" cy="24" r="3" stroke="#463F3A" stroke-width="2"/>
-            <path d="M16 7V12" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="rg-gap-icon">۲</div>
         <div class="rg-gap-content">
           <h3 class="rg-gap-title">پلتفرم سنگین</h3>
-          <div class="rg-gap-keywords">اینرسی • تأخیر توقف • محدودیت موتور</div>
+          <div class="rg-gap-keywords">اینرسی • تأخیر توقف • نیاز به فرمان نرم</div>
         </div>
       </div>
 
       <div class="rg-gap-card amber">
-        <div class="rg-gap-icon">
-          <svg viewBox="0 0 32 32" fill="none">
-            <path d="M16 4L26 8V16C26 23 16 28 16 28C16 28 6 23 6 16V8L16 4Z"
-                  stroke="#7D9D9C" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M11 16L15 20L22 12" stroke="#C9A27E" stroke-width="2.4"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
+        <div class="rg-gap-icon">۳</div>
         <div class="rg-gap-content">
-          <h3 class="rg-gap-title">ایمنی فعال</h3>
-          <div class="rg-gap-keywords">فراتر از تابع پاداش</div>
+          <h3 class="rg-gap-title">مشاهده ناقص و نویزی</h3>
+          <div class="rg-gap-keywords">خطای حسگر • تأخیر • وابستگی به تاریخچه</div>
         </div>
       </div>
 
       <div class="rg-gap-card teal">
-        <div class="rg-gap-icon">
-          <svg viewBox="0 0 32 32" fill="none">
-            <path d="M5 23C10 10 20 26 27 9" stroke="#7D9D9C" stroke-width="2.5"
-                  stroke-linecap="round"/>
-            <path d="M7 8H25" stroke="#C9A27E" stroke-width="2" stroke-linecap="round"
-                  stroke-dasharray="3 4"/>
-          </svg>
-        </div>
+        <div class="rg-gap-icon">۴</div>
         <div class="rg-gap-content">
-          <h3 class="rg-gap-title">فرمان قابل‌اجرا</h3>
-          <div class="rg-gap-keywords">نرم • پیوسته • مناسب پلتفرم واقعی</div>
+          <h3 class="rg-gap-title">ایمنی در اجرای واقعی</h3>
+          <div class="rg-gap-keywords">فراتر از پاداش • کنترل ریسک • جلوگیری از برخورد</div>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- Bottom need statement -->
   <div class="rg-need-banner">
     <div class="rg-need-text">
-      نیاز پژوهش: <span>ناوبری یادگیری‌محور، ایمن و قابل‌پیاده‌سازی</span>
+      نیاز پژوهش: <span>روش پیوسته، حافظه‌دار، ایمن و قابل‌پیاده‌سازی روی سامانه واقعی</span>
     </div>
   </div>
 
   <div class="rg-click-hint">click to reveal</div>
 </div>
 `;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Animation
-// Step 0: only header
-// Step 1: reveal keyword gap cards
-// Step 2: reveal matrix + need statement
-// ─────────────────────────────────────────────────────────────────────────────
 
 export function animate(slide) {
   if (!slide) return;
@@ -499,48 +397,17 @@ export function animate(slide) {
 
   gsap.killTweensOf(slide.querySelectorAll('*'));
 
-  gsap.set(q('.rg-header'), {
-    opacity: 0,
-    y: -18
-  });
-
-  gsap.set(qa('.rg-gap-card'), {
-    opacity: 0,
-    x: 36
-  });
-
-  gsap.set(q('.rg-matrix-panel'), {
-    opacity: 0,
-    x: -28
-  });
-
-  gsap.set(qa('.rg-cell'), {
-    opacity: 0,
-    scale: 0.85,
-    transformOrigin: 'center center'
-  });
-
-  gsap.set(q('.rg-need-banner'), {
-    opacity: 0,
-    y: 18
-  });
-
-  gsap.set(q('.rg-click-hint'), {
-    opacity: 0
-  });
+  gsap.set(q('.rg-header'), { opacity: 0, y: -18 });
+  gsap.set(qa('.rg-gap-card'), { opacity: 0, x: 36 });
+  gsap.set(q('.rg-matrix-panel'), { opacity: 0, x: -28 });
+  gsap.set(qa('.rg-cell'), { opacity: 0, scale: 0.85, transformOrigin: 'center center' });
+  gsap.set(q('.rg-need-banner'), { opacity: 0, y: 18 });
+  gsap.set(q('.rg-click-hint'), { opacity: 0 });
 
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-  tl.to(q('.rg-header'), {
-    opacity: 1,
-    y: 0,
-    duration: 0.55
-  }, 0.1);
-
-  tl.to(q('.rg-click-hint'), {
-    opacity: 1,
-    duration: 0.35
-  }, 0.65);
+  tl.to(q('.rg-header'), { opacity: 1, y: 0, duration: 0.55 }, 0.1);
+  tl.to(q('.rg-click-hint'), { opacity: 1, duration: 0.35 }, 0.65);
 }
 
 export function onClick(slide) {
@@ -551,7 +418,6 @@ export function onClick(slide) {
 
   const step = Number(slide.dataset.step || '0');
 
-  // Step 1 — reveal all research gap keyword cards
   if (step === 0) {
     gsap.to(qa('.rg-gap-card'), {
       opacity: 1,
@@ -565,7 +431,6 @@ export function onClick(slide) {
     return true;
   }
 
-  // Step 2 — reveal matrix and need statement
   if (step === 1) {
     gsap.to(q('.rg-matrix-panel'), {
       opacity: 1,

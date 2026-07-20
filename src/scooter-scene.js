@@ -150,10 +150,12 @@ const WAYPOINTS = [
   new THREE.Vector3( 89, 0,  -3),   // 19 ─ curve into the mechanical-parts stretch (leg 6)
   new THREE.Vector3( 95, 0,   4),   // 20 ─ winding through mechanical obstacles
   new THREE.Vector3(101, 0,  -2),   // 21 ─ GEARBOX checkpoint  ★
+  new THREE.Vector3(106, 0,   3),   // 22 ─ curve after gearbox, final approach
+  new THREE.Vector3(111, 0,  -1),   // 23 ─ GOAL / AprilTag checkpoint  ★ (final stop)
 ];
 
 // Waypoint indices that receive visible checkpoint rings
-const CHECKPOINT_WP_INDICES = [4, 6, 10, 14, 21];
+const CHECKPOINT_WP_INDICES = [4, 6, 10, 14, 21, 23];
 const QUESTION_WP_INDEX     = 4;    // which WAYPOINTS entry has the ? symbol
 const MAGNIFIER_WP_INDEX    = 6;    // which WAYPOINTS entry has the magnifier/book symbol
 const AI_WP_INDEX           = 10;   // which WAYPOINTS entry has the AI/brain checkpoint
@@ -162,6 +164,7 @@ const CURRICULUM_P1_WP      = 16;   // end of curriculum phase 1
 const CURRICULUM_P2_WP      = 17;   // end of curriculum phase 2
 const CURRICULUM_P3_WP      = 18;   // end of curriculum phase 3 / final stop
 const GEARBOX_WP_INDEX      = 21;   // which WAYPOINTS entry has the gearbox checkpoint
+const GOAL_WP_INDEX         = 23;   // which WAYPOINTS entry has the goal/AprilTag checkpoint
 
 // Overview camera — elevated and slightly behind the path for the reveal shot
 const OV_POS  = new THREE.Vector3(12, 24, 32);
@@ -197,6 +200,8 @@ let cSimulationSprite = null; // Sprite: simulation monitor symbol
 let cSlideNum8Sprite  = null; // Sprite: "8"
 let cGearboxSprite    = null; // Sprite: gearbox symbol
 let cGearboxNumSprite = null; // Sprite: "6" (checkpoint 6)
+let cAprilTagSprite   = null; // Sprite: AprilTag goal marker
+let cGoalNumSprite    = null; // Sprite: "7" (checkpoint 7, final/goal)
 let cGoalLight       = null;  // PointLight at path end
 let cScooterT        = 0;
 let cScooterForward  = new THREE.Vector3(1, 0, 0);
@@ -394,42 +399,42 @@ export async function playCinematic({ onPOVReady } = {}) {
 
   if (cQuestionSprite) {
     cQuestionSprite.material.opacity = 0;
-    cQuestionSprite.scale.set(3.0, 3.5, 1);
+    cQuestionSprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cSlideNumSprite) {
     cSlideNumSprite.material.opacity = 0;
-    cSlideNumSprite.scale.set(3.0, 3.5, 1);
+    cSlideNumSprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cMagnifierSprite) {
     cMagnifierSprite.material.opacity = 0;
-    cMagnifierSprite.scale.set(3.0, 3.5, 1);
+    cMagnifierSprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cSlideNum4Sprite) {
     cSlideNum4Sprite.material.opacity = 0;
-    cSlideNum4Sprite.scale.set(3.0, 3.5, 1);
+    cSlideNum4Sprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cAISprite) {
     cAISprite.material.opacity = 0;
-    cAISprite.scale.set(3.0, 3.5, 1);
+    cAISprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cSlideNum6Sprite) {
     cSlideNum6Sprite.material.opacity = 0;
-    cSlideNum6Sprite.scale.set(3.0, 3.5, 1);
+    cSlideNum6Sprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cSimulationSprite) {
     cSimulationSprite.material.opacity = 0;
-    cSimulationSprite.scale.set(3.0, 3.5, 1);
+    cSimulationSprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cSlideNum8Sprite) {
     cSlideNum8Sprite.material.opacity = 0;
-    cSlideNum8Sprite.scale.set(3.0, 3.5, 1);
+    cSlideNum8Sprite.scale.set(1.5, 1.75, 1);
   }
 
   if (cNearMissRing) {
@@ -481,7 +486,7 @@ export async function playCinematic({ onPOVReady } = {}) {
   if (cQuestionSprite) {
     gsap.fromTo(cQuestionSprite.scale,
       { x: 0.2, y: 0.2, z: 0.2 },
-      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+      { x: 1.5, y: 1.75, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
     );
     gsap.to(cQuestionSprite.material, { opacity: 1, duration: 0.4 });
   }
@@ -675,14 +680,14 @@ function _buildCheckpoints() {
       cQuestionSprite = _makeSymbolSprite('?', '#7d9d9c', '#ffffff');
       cQuestionSprite.position.copy(wp);
       cQuestionSprite.position.y = 2.8;
-      cQuestionSprite.scale.set(3.0, 3.5, 1);
+      cQuestionSprite.scale.set(1.5, 1.75, 1);
       cScene.add(cQuestionSprite);
 
       // ─── 3 sprite (hidden, same position — revealed on arrival) ──────────
-      cSlideNumSprite = _makeSymbolSprite('3', '#c9a27e', '#ffffff');
+      cSlideNumSprite = _makeSymbolSprite('1', '#c9a27e', '#ffffff');
       cSlideNumSprite.position.copy(wp);
       cSlideNumSprite.position.y = 2.8;
-      cSlideNumSprite.scale.set(3.0, 3.5, 1);
+      cSlideNumSprite.scale.set(1.5, 1.75, 1);
       cSlideNumSprite.material.opacity = 0;
       cScene.add(cSlideNumSprite);
     }
@@ -704,14 +709,14 @@ function _buildCheckpoints() {
       cMagnifierSprite = _makeMagnifierSprite();
       cMagnifierSprite.position.copy(wp);
       cMagnifierSprite.position.y = 2.8;
-      cMagnifierSprite.scale.set(3.0, 3.5, 1);
+      cMagnifierSprite.scale.set(1.5, 1.75, 1);
       cScene.add(cMagnifierSprite);
 
       // ─── Slide "4" sprite (hidden until arrival) ─────────────────────────
-      cSlideNum4Sprite = _makeSymbolSprite('4', '#c9a27e', '#ffffff');
+      cSlideNum4Sprite = _makeSymbolSprite('2', '#c9a27e', '#ffffff');
       cSlideNum4Sprite.position.copy(wp);
       cSlideNum4Sprite.position.y = 2.8;
-      cSlideNum4Sprite.scale.set(3.0, 3.5, 1);
+      cSlideNum4Sprite.scale.set(1.5, 1.75, 1);
       cSlideNum4Sprite.material.opacity = 0;
       cScene.add(cSlideNum4Sprite);
     }
@@ -733,14 +738,14 @@ function _buildCheckpoints() {
       cAISprite = _makeAISprite();
       cAISprite.position.copy(wp);
       cAISprite.position.y = 2.8;
-      cAISprite.scale.set(3.0, 3.5, 1);
+      cAISprite.scale.set(1.5, 1.75, 1);
       cScene.add(cAISprite);
 
       // ─── Slide "6" sprite (hidden until arrival) ──────────────────────────
-      cSlideNum6Sprite = _makeSymbolSprite('6', '#7d9d9c', '#ffffff');
+      cSlideNum6Sprite = _makeSymbolSprite('3', '#7d9d9c', '#ffffff');
       cSlideNum6Sprite.position.copy(wp);
       cSlideNum6Sprite.position.y = 2.8;
-      cSlideNum6Sprite.scale.set(3.0, 3.5, 1);
+      cSlideNum6Sprite.scale.set(1.5, 1.75, 1);
       cSlideNum6Sprite.material.opacity = 0;
       cScene.add(cSlideNum6Sprite);
     }
@@ -762,14 +767,14 @@ function _buildCheckpoints() {
       cSimulationSprite = _makeSimulationSprite();
       cSimulationSprite.position.copy(wp);
       cSimulationSprite.position.y = 2.8;
-      cSimulationSprite.scale.set(3.0, 3.5, 1);
+      cSimulationSprite.scale.set(1.5, 1.75, 1);
       cScene.add(cSimulationSprite);
 
       // ─── Slide "8" sprite (hidden until arrival) ─────────────────────────
-      cSlideNum8Sprite = _makeSymbolSprite('8', '#c2703d', '#ffffff');
+      cSlideNum8Sprite = _makeSymbolSprite('4', '#c2703d', '#ffffff');
       cSlideNum8Sprite.position.copy(wp);
       cSlideNum8Sprite.position.y = 2.8;
-      cSlideNum8Sprite.scale.set(3.0, 3.5, 1);
+      cSlideNum8Sprite.scale.set(1.5, 1.75, 1);
       cSlideNum8Sprite.material.opacity = 0;
       cScene.add(cSlideNum8Sprite);
     }
@@ -789,15 +794,41 @@ function _buildCheckpoints() {
       cGearboxSprite = _makeGearboxSprite();
       cGearboxSprite.position.copy(wp);
       cGearboxSprite.position.y = 2.8;
-      cGearboxSprite.scale.set(3.0, 3.5, 1);
+      cGearboxSprite.scale.set(1.5, 1.75, 1);
       cScene.add(cGearboxSprite);
 
-      cGearboxNumSprite = _makeSymbolSprite('6', '#5b7688', '#ffffff');
+      cGearboxNumSprite = _makeSymbolSprite('5', '#5b7688', '#ffffff');
       cGearboxNumSprite.position.copy(wp);
       cGearboxNumSprite.position.y = 2.8;
-      cGearboxNumSprite.scale.set(3.0, 3.5, 1);
+      cGearboxNumSprite.scale.set(1.5, 1.75, 1);
       cGearboxNumSprite.material.opacity = 0;
       cScene.add(cGearboxNumSprite);
+    }
+
+    // ── Goal / AprilTag checkpoint at GOAL_WP_INDEX (final stop) ──────────────
+    const isGoal = (wpIdx === GOAL_WP_INDEX);
+    if (isGoal) {
+      const glowDiscGoal = new THREE.Mesh(
+        new THREE.CircleGeometry(1.7, 32),
+        new THREE.MeshBasicMaterial({ color: 0xb8923a, transparent: true, opacity: 0.14 })
+      );
+      glowDiscGoal.rotation.x = -Math.PI / 2;
+      glowDiscGoal.position.copy(wp);
+      glowDiscGoal.position.y = 0.02;
+      cScene.add(glowDiscGoal);
+
+      cAprilTagSprite = _makeAprilTagSprite();
+      cAprilTagSprite.position.copy(wp);
+      cAprilTagSprite.position.y = 2.8;
+      cAprilTagSprite.scale.set(1.5, 1.75, 1);
+      cScene.add(cAprilTagSprite);
+
+      cGoalNumSprite = _makeSymbolSprite('6', '#b8923a', '#ffffff');
+      cGoalNumSprite.position.copy(wp);
+      cGoalNumSprite.position.y = 2.8;
+      cGoalNumSprite.scale.set(1.5, 1.75, 1);
+      cGoalNumSprite.material.opacity = 0;
+      cScene.add(cGoalNumSprite);
     }
   });
 }
@@ -1459,7 +1490,7 @@ async function _triggerQuestionMarkReveal() {
 
   await new Promise(res => {
     gsap.to(cSlideNumSprite.scale, {
-      x: 3.6, y: 4.1, z: 1,
+      x: 1.8, y: 2.05, z: 1,
       duration: 0.55,
       ease: 'back.out(2.2)',
     });
@@ -1474,7 +1505,7 @@ async function _triggerQuestionMarkReveal() {
   // ── Phase C: settle to resting size ──────────────────────────────────────
   await new Promise(res =>
     gsap.to(cSlideNumSprite.scale, {
-      x: 3.0, y: 3.5, z: 1,
+      x: 1.5, y: 1.75, z: 1,
       duration: 0.30,
       ease: 'power2.out',
       onComplete: res,
@@ -1807,6 +1838,88 @@ function _makeGearboxSprite() {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
+// AprilTag goal-marker icon sprite builder — square fiducial tag, matching the
+// real system's AprilTag-based goal detection
+// ─────────────────────────────────────────────────────────────────────────────
+function _makeAprilTagSprite() {
+  const SIZE = 256;
+  const cv   = document.createElement('canvas');
+  cv.width   = SIZE;
+  cv.height  = SIZE;
+  const ctx  = cv.getContext('2d');
+  const cx   = SIZE / 2;
+  const cy   = SIZE / 2;
+  const R    = 108;
+  const GOLD = '#b8923a';
+
+  // Glow halo rings
+  for (let i = 3; i >= 1; i--) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + i * 7, 0, Math.PI * 2);
+    ctx.strokeStyle = GOLD;
+    ctx.globalAlpha = 0.08 * i;
+    ctx.lineWidth   = 6;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Background circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth   = 3;
+  ctx.stroke();
+
+  // ── AprilTag: square, thick black border, inner 5x5 black/white grid ──────
+  const tagSize = 92;
+  const tagX = cx - tagSize / 2;
+  const tagY = cy - tagSize / 2 - 6;
+
+  ctx.fillStyle = '#faf6f0';
+  ctx.fillRect(tagX, tagY, tagSize, tagSize);
+
+  const border = tagSize * 0.14;
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = border;
+  ctx.strokeRect(tagX + border / 2, tagY + border / 2, tagSize - border, tagSize - border);
+
+  // Inner 4x4 fiducial cell pattern (fixed, just needs to read as "AprilTag-like")
+  const grid = [
+    [1, 0, 1, 1],
+    [0, 1, 0, 1],
+    [1, 1, 0, 0],
+    [0, 0, 1, 0],
+  ];
+  const innerX = tagX + border * 1.4;
+  const innerY = tagY + border * 1.4;
+  const innerSize = tagSize - border * 2.8;
+  const cell = innerSize / 4;
+  ctx.fillStyle = '#1a1a1a';
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (grid[r][c]) ctx.fillRect(innerX + c * cell, innerY + r * cell, cell, cell);
+    }
+  }
+
+  // Small "AT" label at bottom of circle
+  ctx.fillStyle    = 'rgba(255,255,255,0.75)';
+  ctx.font         = 'bold 20px Arial, sans-serif';
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('AprilTag', cx, cy + 82);
+
+  const texture  = new THREE.CanvasTexture(cv);
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0 });
+  return new THREE.Sprite(material);
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Checkpoint reveal:  magnifier ──► 4
 // ─────────────────────────────────────────────────────────────────────────────
 async function _triggerMagnifierReveal() {
@@ -1845,7 +1958,7 @@ async function _triggerMagnifierReveal() {
   cSlideNum4Sprite.scale.set(0.1, 0.1, 1);
   await new Promise(res => {
     gsap.to(cSlideNum4Sprite.scale, {
-      x: 3.6, y: 4.1, z: 1,
+      x: 1.8, y: 2.05, z: 1,
       duration: 0.55,
       ease: 'back.out(2.2)',
     });
@@ -1860,7 +1973,7 @@ async function _triggerMagnifierReveal() {
   // Phase C: settle to resting size
   await new Promise(res =>
     gsap.to(cSlideNum4Sprite.scale, {
-      x: 3.0, y: 3.5, z: 1,
+      x: 1.5, y: 1.75, z: 1,
       duration: 0.30,
       ease: 'power2.out',
       onComplete: res,
@@ -1940,7 +2053,7 @@ export async function playCinematic2({ onPOVReady } = {}) {
   if (cMagnifierSprite) {
     gsap.fromTo(cMagnifierSprite.scale,
       { x: 0.2, y: 0.2, z: 0.2 },
-      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+      { x: 1.5, y: 1.75, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
     );
     gsap.to(cMagnifierSprite.material, { opacity: 1, duration: 0.4 });
   }
@@ -2004,7 +2117,7 @@ async function _triggerAIReveal() {
   cSlideNum6Sprite.scale.set(0.1, 0.1, 1);
   await new Promise(res => {
     gsap.to(cSlideNum6Sprite.scale, {
-      x: 3.6, y: 4.1, z: 1, duration: 0.55, ease: 'back.out(2.2)',
+      x: 1.8, y: 2.05, z: 1, duration: 0.55, ease: 'back.out(2.2)',
     });
     gsap.to(cSlideNum6Sprite.material, {
       opacity: 1, duration: 0.32, ease: 'power1.out', onComplete: res,
@@ -2014,7 +2127,7 @@ async function _triggerAIReveal() {
   // Phase C: settle to resting size
   await new Promise(res =>
     gsap.to(cSlideNum6Sprite.scale, {
-      x: 3.0, y: 3.5, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
+      x: 1.5, y: 1.75, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
     })
   );
 }
@@ -2052,7 +2165,7 @@ async function _triggerSimulationReveal() {
   cSlideNum8Sprite.scale.set(0.1, 0.1, 1);
   await new Promise(res => {
     gsap.to(cSlideNum8Sprite.scale, {
-      x: 3.6, y: 4.1, z: 1, duration: 0.55, ease: 'back.out(2.2)',
+      x: 1.8, y: 2.05, z: 1, duration: 0.55, ease: 'back.out(2.2)',
     });
     gsap.to(cSlideNum8Sprite.material, {
       opacity: 1, duration: 0.32, ease: 'power1.out', onComplete: res,
@@ -2062,7 +2175,7 @@ async function _triggerSimulationReveal() {
   // Phase C: settle to resting size
   await new Promise(res =>
     gsap.to(cSlideNum8Sprite.scale, {
-      x: 3.0, y: 3.5, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
+      x: 1.5, y: 1.75, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
     })
   );
 }
@@ -2100,7 +2213,7 @@ async function _triggerGearboxReveal() {
   cGearboxNumSprite.scale.set(0.1, 0.1, 1);
   await new Promise(res => {
     gsap.to(cGearboxNumSprite.scale, {
-      x: 3.6, y: 4.1, z: 1, duration: 0.55, ease: 'back.out(2.2)',
+      x: 1.8, y: 2.05, z: 1, duration: 0.55, ease: 'back.out(2.2)',
     });
     gsap.to(cGearboxNumSprite.material, {
       opacity: 1, duration: 0.32, ease: 'power1.out', onComplete: res,
@@ -2110,7 +2223,55 @@ async function _triggerGearboxReveal() {
   // Phase C: settle to resting size
   await new Promise(res =>
     gsap.to(cGearboxNumSprite.scale, {
-      x: 3.0, y: 3.5, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
+      x: 1.5, y: 1.75, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
+    })
+  );
+}
+
+async function _triggerGoalReveal() {
+  const ring6 = cCheckpointRings[5];   // ring at GOAL_WP_INDEX
+  if (ring6) {
+    const col = { r: 0.72, g: 0.57, b: 0.23 };  // starts gold
+    gsap.to(col, {
+      r: 0.96, g: 0.93, b: 0.88,                 // fades to warm white
+      duration: 0.6,
+      onUpdate: () => ring6.material.color.setRGB(col.r, col.g, col.b),
+    });
+    gsap.to(ring6.scale, {
+      x: 1.6, y: 1.6, z: 1.6, duration: 0.32, ease: 'power2.out',
+      onComplete: () =>
+        gsap.to(ring6.scale, { x: 1, y: 1, z: 1, duration: 0.40, ease: 'power2.in' }),
+    });
+  }
+
+  if (!cAprilTagSprite || !cGoalNumSprite) return;
+
+  // Phase A: AprilTag sprite shrinks and fades out
+  await new Promise(res => {
+    gsap.to(cAprilTagSprite.scale, {
+      x: 0.1, y: 0.1, z: 0.1,
+      duration: 0.42, ease: 'power2.in',
+    });
+    gsap.to(cAprilTagSprite.material, {
+      opacity: 0, duration: 0.38, ease: 'power2.in', onComplete: res,
+    });
+  });
+
+  // Phase B: "7" pops in with back-ease overshoot
+  cGoalNumSprite.scale.set(0.1, 0.1, 1);
+  await new Promise(res => {
+    gsap.to(cGoalNumSprite.scale, {
+      x: 1.8, y: 2.05, z: 1, duration: 0.55, ease: 'back.out(2.2)',
+    });
+    gsap.to(cGoalNumSprite.material, {
+      opacity: 1, duration: 0.32, ease: 'power1.out', onComplete: res,
+    });
+  });
+
+  // Phase C: settle to resting size
+  await new Promise(res =>
+    gsap.to(cGoalNumSprite.scale, {
+      x: 1.5, y: 1.75, z: 1, duration: 0.30, ease: 'power2.out', onComplete: res,
     })
   );
 }
@@ -2136,7 +2297,7 @@ export async function playCinematic3({ onPOVReady } = {}) {
   if (cAISprite) {
     gsap.fromTo(cAISprite.scale,
       { x: 0.2, y: 0.2, z: 0.2 },
-      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+      { x: 1.5, y: 1.75, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
     );
     gsap.to(cAISprite.material, { opacity: 1, duration: 0.4 });
   }
@@ -2231,7 +2392,7 @@ export async function playCinematic4({ onPOVReady } = {}) {
   if (cSimulationSprite) {
     gsap.fromTo(cSimulationSprite.scale,
       { x: 0.2, y: 0.2, z: 0.2 },
-      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+      { x: 1.5, y: 1.75, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
     );
     gsap.to(cSimulationSprite.material, { opacity: 1, duration: 0.4 });
   }
@@ -2435,7 +2596,7 @@ export async function playCinematic6({ onPOVReady } = {}) {
   if (cGearboxSprite) {
     gsap.fromTo(cGearboxSprite.scale,
       { x: 0.2, y: 0.2, z: 0.2 },
-      { x: 3.0, y: 3.5, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+      { x: 1.5, y: 1.75, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
     );
     gsap.to(cGearboxSprite.material, { opacity: 1, duration: 0.4 });
   }
@@ -2454,6 +2615,69 @@ export async function playCinematic6({ onPOVReady } = {}) {
   });
 
   await _delay(300);
+
+  await _animVal(1, 0, 0.65, v => (canvas.style.opacity = v));
+  _parkCinematicCanvas(canvas);
+
+  if (onPOVReady) onPOVReady();
+}
+
+
+// Checkpoint 7 — the goal, slide 19 → slide 20. Resumes from wherever
+// checkpoint 6 left off (WAYPOINTS 22-23 close out the journey). The
+// existing warm goal-light portal (_buildGoalMarker) is already positioned
+// here automatically, since it always sits at WAYPOINTS[last]. An AprilTag
+// icon — matching the real system's AprilTag-based goal detection — reveals
+// "7" once the scooter finally arrives.
+export async function playCinematic7({ onPOVReady } = {}) {
+  await initCinematicScene();
+
+  const canvas = _getCinematicCanvas();
+  if (!canvas) return;
+
+  _showCinematicCanvas(canvas);
+  _renderCinematicFrame();
+  await _animVal(0, 1, 0.65, v => (canvas.style.opacity = v));
+  await _delay(300);
+
+  cCameraMode = 'FOLLOW';
+
+  const startT = cScooterT;   // resumes exactly where checkpoint 6 left off
+  const t23 = _getArcLengthTForWaypoint(GOAL_WP_INDEX);
+
+  await new Promise(res => {
+    const obj = { t: startT };
+    gsap.to(obj, {
+      t: t23,
+      duration: 8.5,
+      ease: 'power1.inOut',
+      onUpdate: () => {
+        _placeScooter(obj.t);
+        _doFollowCamera();
+      },
+      onComplete: res,
+    });
+  });
+
+  // Gearbox ring (behind us) fades out
+  if (cCheckpointRings[4]) gsap.to(cCheckpointRings[4].material, { opacity: 0, duration: 0.6 });
+
+  await _delay(350);
+
+  // ── AprilTag → "7" reveal — the journey's final arrival ──────────────────
+  if (cAprilTagSprite) {
+    gsap.fromTo(cAprilTagSprite.scale,
+      { x: 0.2, y: 0.2, z: 0.2 },
+      { x: 1.5, y: 1.75, z: 1, duration: 0.55, ease: 'back.out(1.8)' }
+    );
+    gsap.to(cAprilTagSprite.material, { opacity: 1, duration: 0.4 });
+  }
+  if (cCheckpointRings[5]) gsap.to(cCheckpointRings[5].material, { opacity: 0.95, duration: 0.45 });
+
+  await _delay(600);   // a slightly longer beat — this is the journey's end
+  await _triggerGoalReveal();
+
+  await _delay(400);
 
   await _animVal(1, 0, 0.65, v => (canvas.style.opacity = v));
   _parkCinematicCanvas(canvas);
@@ -2799,6 +3023,10 @@ function _startLoop() {
       cGearboxSprite.position.y = WAYPOINTS[GEARBOX_WP_INDEX].y + 2.8 + bob;
     if (cGearboxNumSprite && cGearboxNumSprite.material.opacity > 0.02)
       cGearboxNumSprite.position.y = WAYPOINTS[GEARBOX_WP_INDEX].y + 2.8 + bob;
+    if (cAprilTagSprite && cAprilTagSprite.material.opacity > 0.02)
+      cAprilTagSprite.position.y = WAYPOINTS[GOAL_WP_INDEX].y + 2.8 + bob;
+    if (cGoalNumSprite && cGoalNumSprite.material.opacity > 0.02)
+      cGoalNumSprite.position.y = WAYPOINTS[GOAL_WP_INDEX].y + 2.8 + bob;
 
     cRenderer.render(cScene, cCamera);
 
