@@ -236,6 +236,20 @@ export const html = /* html */`
   stroke-dasharray: 5 4;
   opacity: .70;
 }
+
+.intro-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 15px;
+  border: 1px solid rgba(216,202,189,0.82);
+  border-radius: 999px;
+  background: rgba(250,246,240,0.72);
+  color: rgba(107,98,91,0.72);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
 </style>
 
 <div class="slide-canvas rg-canvas">
@@ -244,9 +258,8 @@ export const html = /* html */`
   <div class="warm-orb orb-two"></div>
 
   <div class="rg-header">
-    <span class="rg-eyebrow">۰۴ / شکاف پژوهشی</span>
+    <span class="intro-eyebrow">۰۴ / شکاف پژوهشی</span>
     <h2 class="rg-title">شکاف پژوهشی و الزامات روش پیشنهادی</h2>
-    <p class="rg-subtitle">مسئله فقط رسیدن به هدف نیست؛ اجرای ایمن و قابل اعتماد روی سامانه واقعی است.</p>
   </div>
 
   <div class="rg-body">
@@ -383,7 +396,6 @@ export const html = /* html */`
     </div>
   </div>
 
-  <div class="rg-click-hint">click to reveal</div>
 </div>
 `;
 

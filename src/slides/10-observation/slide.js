@@ -17,10 +17,9 @@ const SHIELD_SLOTS = [
 export const html = /* html */ `
 <div class="slide-canvas p9-slide" dir="rtl" data-active="default">
   <div class="soft-grid"></div>
-  <div class="p9-num">۰۹</div>
 
   <div class="p9-header" id="p9-header">
-    <span class="p9-tag">ساخت مشاهده عامل</span>
+    <span class="p9-tag">۱۰ / ساخت مشاهده عامل</span>
     <h2 class="p9-title">نمایش فشرده محیط برای عامل</h2>
   </div>
 

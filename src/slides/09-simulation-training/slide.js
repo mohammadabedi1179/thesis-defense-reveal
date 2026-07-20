@@ -11,9 +11,8 @@ export const html = /* html */`
   <div class="soft-grid"></div>
 
   <div class="sim-header">
-    <span class="sim-tag">۰۸ / بستر شبیه‌سازی</span>
+    <span class="sim-tag">۰۹ / بستر شبیه‌سازی</span>
     <h2>محیط شبیه‌سازی و مدل اسکوتر</h2>
-    <p>نمای سه‌بعدی مدل اسکوتر برای آموزش و ارزیابی در بستر ROS/Gazebo</p>
   </div>
 
   <div id="scooter-viewer" class="scooter-viewer">

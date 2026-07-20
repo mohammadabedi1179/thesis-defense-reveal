@@ -468,7 +468,6 @@ export const html = /* html */`
   <div class="method-header">
     <span class="method-eyebrow">۰۵ / انتخاب روش</span>
     <h2 class="method-title">چرا LSTM-SAC؟</h2>
-    <p class="method-subtitle">از رد روش‌های پیشین تا انتخاب سیاست پیوسته و پایدار</p>
   </div>
 
   <div class="method-stage">
@@ -610,7 +609,6 @@ export const html = /* html */`
     </div>
   </div>
 
-  <div class="method-click-hint">click to reveal</div>
 
 </div>
 `;

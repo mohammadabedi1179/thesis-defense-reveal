@@ -241,10 +241,9 @@ export const html = /* html */`
 
 <div class="slide-canvas s21-slide" dir="rtl">
   <div class="s21-grid"></div>
-  <div class="s21-num">اسلاید ۲۱</div>
 
   <header class="s21-header" id="s21-header">
-    <span class="s21-kicker">جمع‌بندی نهایی پژوهش</span>
+    <span class="s21-kicker">۲۲ / جمع‌بندی نهایی پژوهش</span>
     <h2>دستاوردها، پاسخ به اهداف و مسیر ادامه کار</h2>
   </header>
 

@@ -262,11 +262,10 @@ export const html = /* html */`
 
 <div class="slide-canvas s20-slide" dir="rtl">
   <div class="s20-grid"></div>
-  <div class="s20-num">اسلاید ۲۰</div>
 
   <header class="s20-header" id="s20-header">
     <div>
-      <span class="s20-kicker">تحلیل نهایی سامانه واقعی</span>
+      <span class="s20-kicker">۲۱ / تحلیل نهایی سامانه واقعی</span>
       <h2>محدودیت‌ها و درس‌آموخته‌های پیاده‌سازی</h2>
     </div>
   </header>

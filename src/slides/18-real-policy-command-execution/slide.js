@@ -337,11 +337,10 @@ export const html = /* html */`
 
 <div class="slide-canvas s17-slide" dir="rtl">
   <div class="s17-grid"></div>
-  <div class="s17-num">اسلاید ۱۷</div>
 
   <header class="s17-header" id="s17-header">
     <div>
-      <span class="s17-kicker">اجرای مدل و اعمال فرمان</span>
+      <span class="s17-kicker">۱۸ / اجرای مدل و اعمال فرمان</span>
       <h2>از خروجی سیاست تا فرمان ایمن موتور</h2>
     </div>
   </header>

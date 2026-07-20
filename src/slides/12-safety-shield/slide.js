@@ -6,10 +6,9 @@ export const html = /* html */`
   <div class="shield-glow glow-a"></div>
   <div class="shield-glow glow-b"></div>
 
-  <div class="slide-num">۱۱</div>
 
   <div class="shield-header" id="shield-header">
-    <span class="shield-tag">سپر ایمنی</span>
+    <span class="shield-tag">۱۲ / سپر ایمنی</span>
     <h2>از فرمان سیاست تا فرمان ایمن</h2>
     <p>فرمان خروجی LSTM-SAC قبل از اجرا از یک لایه بررسی خطر عبور می‌کند.</p>
   </div>

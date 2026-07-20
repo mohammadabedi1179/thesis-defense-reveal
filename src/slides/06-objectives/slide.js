@@ -406,9 +406,8 @@ export const html = /* html */`
 
   <!-- Header -->
   <div class="obj-header">
-    <span class="obj-eyebrow">۰۵ / اهداف و مشارکت‌ها</span>
+    <span class="obj-eyebrow">۰۶ / اهداف و مشارکت‌ها</span>
     <h2 class="obj-title">پاسخ پژوهش به شکاف‌ها</h2>
-    <p class="obj-subtitle">یک چارچوب یادگیری‌محور، ایمن و قابل‌اجرا</p>
   </div>
 
   <!-- Central stage -->
@@ -511,7 +510,6 @@ export const html = /* html */`
     <div class="obj-outcome"><span>●</span>قابل‌اجرا</div>
   </div>
 
-  <div class="obj-click-hint">click to reveal</div>
 </div>
 `;
 

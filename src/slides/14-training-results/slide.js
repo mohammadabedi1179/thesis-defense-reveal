@@ -33,10 +33,9 @@ export const html = /* html */`
   <div class="s13-glow glow-a"></div>
   <div class="s13-glow glow-b"></div>
 
-  <div class="s13-num">۱۳</div>
 
   <div class="s13-header" id="s13-header">
-    <span class="s13-tag">نتایج آموزش دانشجو در شبیه‌سازی</span>
+    <span class="s13-tag">۱۴ / نتایج آموزش دانشجو در شبیه‌سازی</span>
     <h2>چهار شاهد اصلی از روند آموزش دانشجو</h2>
     <p>
       اسلاید اصلی فقط پیام تحلیلی هر نمودار را نشان می‌دهد؛

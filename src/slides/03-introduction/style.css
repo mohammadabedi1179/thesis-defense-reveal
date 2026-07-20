@@ -680,3 +680,4 @@
   top: 700px !important;
   bottom: auto !important;
 }
+.ag-eyebrow   { display:block; font-size:16px; letter-spacing:.08em; color:rgba(107,98,91,0.62); text-transform:uppercase; margin-bottom:10px; }

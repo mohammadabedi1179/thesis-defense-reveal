@@ -16,11 +16,8 @@ export const html = /* html */`
 
   <!-- Header -->
   <div class="rl-header" id="rl-header">
-    <span class="rl-tag">پیش‌زمینه نظری</span>
+    <span class="obj-eyebrow">۰۷ /  پیش زمینه نظری</span>
     <h2 class="rl-title">یادگیری تقویتی در ناوبری اسکوتر</h2>
-    <p class="rl-subtitle">
-      عامل با مشاهده محیط، انتخاب کنش و دریافت پاداش، سیاست حرکتی خود را بهبود می‌دهد.
-    </p>
   </div>
 
   <!-- Main interaction diagram -->
@@ -271,8 +268,6 @@ export const html = /* html */`
   </div>
 
 
-  <div class="rl-click-hint" id="rl-click-hint">click to reveal</div>
-
 </div>
 
 <style>
@@ -299,6 +294,19 @@ export const html = /* html */`
   color: var(--accent);
   opacity: .55;
   font-weight: 700;
+}
+
+.obj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(216,202,189,0.82);
+  background: rgba(250,246,240,0.72);
+  color: rgba(107,98,91,0.70);
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
 }
 
 /* Header */

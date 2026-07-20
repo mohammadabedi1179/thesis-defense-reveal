@@ -355,14 +355,11 @@ export const html = /* html */`
 <div class="slide-canvas s16-slide" dir="rtl">
   <div class="s16-grid"></div>
 
-  <div class="s16-num">
-    اسلاید ۱۶
-  </div>
 
   <header class="s16-header" id="s16-header">
     <div>
       <span class="s16-kicker">
-        لایه ادراک در اجرای عملی
+        ۱۷ / لایه ادراک در اجرای عملی
       </span>
 
       <h2>

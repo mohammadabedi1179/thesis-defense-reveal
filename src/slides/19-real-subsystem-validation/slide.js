@@ -252,11 +252,10 @@ export const html = /* html */`
 
 <div class="slide-canvas s18-slide" dir="rtl">
   <div class="s18-grid"></div>
-  <div class="s18-num">اسلاید ۱۸</div>
 
   <header class="s18-header" id="s18-header">
     <div>
-      <span class="s18-kicker">اعتبارسنجی عملی زیرسامانه‌ها</span>
+      <span class="s18-kicker">۱۹ / اعتبارسنجی عملی زیرسامانه‌ها</span>
       <h2>ارزیابی ادراک، جهت‌یابی و پاسخ حرکتی سامانه واقعی</h2>
     </div>
   </header>

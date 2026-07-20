@@ -304,16 +304,12 @@ export const html = /* html */`
 
 <div class="slide-canvas s19-slide" dir="rtl">
   <div class="s19-bg-grid"></div>
-  <div class="s19-num">اسلاید ۱۹</div>
 
   <header class="s19-header" id="s19-header">
     <div>
-      <span class="s19-kicker">اعتبارسنجی نهایی روی اسکوتر واقعی</span>
+      <span class="s19-kicker">۲۰ / اعتبارسنجی نهایی روی اسکوتر واقعی</span>
       <h2>نتایج اجرای سیاست در آزمون‌های واقعی</h2>
-      <p>
-        سیاست نهایی در ۲۰ اپیزود مستقل و با استفاده از زنجیره کامل ادراک،
-        تصمیم‌گیری، سپر ایمنی و کنترل موتور روی نمونه واقعی ارزیابی شد.
-      </p>
+     
     </div>
   </header>
 

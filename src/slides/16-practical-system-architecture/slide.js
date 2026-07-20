@@ -346,11 +346,10 @@ export const html = /* html */`
   <div class="s15-glow s15-glow-a"></div>
   <div class="s15-glow s15-glow-b"></div>
 
-  <div class="s15-num">۱۵</div>
 
   <header class="s15-header" id="s15-header">
     <div>
-      <span class="s15-kicker">پیاده‌سازی عملی سامانه</span>
+      <span class="s15-kicker">۱۶ / پیاده‌سازی عملی سامانه</span>
       <h2>معماری عملی سامانه و جریان اجرای واقعی</h2>
       <p>
         سیاست آموزش‌دیده در شبیه‌سازی، در سامانه واقعی به زنجیره حسگری،

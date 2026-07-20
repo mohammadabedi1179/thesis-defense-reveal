@@ -4,11 +4,10 @@ export const html = /* html */`
   <div class="s14-glow glow-a"></div>
   <div class="s14-glow glow-b"></div>
 
-  <div class="s14-num">۱۴</div>
 
   <header class="s14-header" id="s14-header">
     <div>
-      <span class="s14-kicker">ارزیابی نهایی در سناریوی مرحله نهم</span>
+      <span class="s14-kicker">۱۵ / ارزیابی نهایی در سناریوی مرحله نهم</span>
       <h2>مقایسه عملکرد مدل پیشنهادی با MPC</h2>
       <p>
         شش حالت نهایی شامل دانشجو، معلم و کنترل‌کننده MPC از نظر نرخ موفقیت،
@@ -16,10 +15,7 @@ export const html = /* html */`
       </p>
     </div>
 
-    <div class="s14-mini-claim">
-      <span>پیام اصلی</span>
-      <strong>موفقیت بالاتر و برخورد کمتر نسبت به MPC</strong>
-    </div>
+    
   </header>
 
   <div class="s14-frame-shell" id="s14-frame-shell">
@@ -32,6 +28,16 @@ export const html = /* html */`
         rel="noopener noreferrer"
       >
         نمایش تمام‌صفحه در تب جدید
+      </a>
+
+      <a
+        class="s14-open-tab s14-open-video"
+        id="s14-open-video"
+        href="/videos/evaluation_run.webm"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        نمایش ویدئو در تب جدید
       </a>
     </div>
 

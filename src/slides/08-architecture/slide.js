@@ -17,11 +17,10 @@ export const html = /* html */`
   <div class="warm-orb orb-two"></div>
 
   <!-- Slide number -->
-  <div class="sa-num">۰۸</div>
 
   <!-- ── HEADER ──────────────────────────────────────────────── -->
   <div class="sa-header" id="sa-hdr">
-    <span class="sa-tag">معماری سامانه</span>
+    <span class="obj-eyebrow">۰۸ /  معماری سیستم</span>
     <h2 class="sa-title">معماری کلی سامانه پیشنهادی</h2>
     <div class="sa-rule" id="sa-rule"></div>
   </div>
@@ -318,6 +317,19 @@ export const html = /* html */`
 .sa-out-line {
   font-size: 12.5px; font-weight: 600; color: var(--muted);
   text-align: left;
+}
+
+.obj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(216,202,189,0.82);
+  background: rgba(250,246,240,0.72);
+  color: rgba(107,98,91,0.70);
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
 }
 
 .sa-scooter-icon { margin: 10px 0 8px; }

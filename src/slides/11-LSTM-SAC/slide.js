@@ -10,6 +10,10 @@ export const html = /* html */`
   <div class="lstm-glow glow-b"></div>
 
   <div class="slide-num">۱۰</div>
+  <div class="rl-header" id="rl-header">
+    <span class="obj-eyebrow">۱۱ /  معماری شبکه</span>
+    <h2 class="rl-title">معماری شبکه پیشنهادی</h2>
+  </div>
 
   <div class="iframe-shell" id="iframe-shell">
     <iframe
@@ -158,6 +162,40 @@ export const html = /* html */`
   opacity: 0;
   font-family: Vazirmatn, Tahoma, Arial, sans-serif;
 }
+
+/* Header */
+.rl-header {
+  position: absolute;
+  top: 38px;
+  right: 62px;
+  left: 62px;
+  z-index: 20;
+  text-align: right;
+  opacity: 0;
+}
+.rl-title {
+  margin: 16px 0 0;
+  color: #463F3A;
+  font-size: 42px;
+  line-height: 1.16;
+  font-weight: 950;
+  letter-spacing: -0.035em;
+}
+
+.obj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(216,202,189,0.82);
+  background: rgba(250,246,240,0.72);
+  color: rgba(107,98,91,0.70);
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+
 </style>
 `;
 function getFrameDocument(frame) {

@@ -38,10 +38,9 @@ export const html = /* html */ `
     <span class="density-dot t3" style="left:37%;top:31%;width:5px;height:5px"></span>
   </div>
 
-  <div class="s12-num">۱۲</div>
 
   <div class="s12-header" id="s12-header">
-    <span class="s12-tag">طراحی پاداش و راهبرد آموزش</span>
+    <span class="s12-tag">۱۳ / طراحی پاداش و راهبرد آموزش</span>
     <h2 class="s12-title">مسیر بلوغ عامل از محیط ساده تا ادراک کامل</h2>
     <p class="s12-subtitle">
       عامل با پاداش چندبخشی هدایت شد و با آموزش مرحله‌ای و سازوکار معلم–دانشجو به سناریوی نهایی رسید.

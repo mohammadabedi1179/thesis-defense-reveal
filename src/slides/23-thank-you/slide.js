@@ -253,11 +253,10 @@ export const html = /* html */`
 
 <div class="slide-canvas s22-slide" dir="rtl">
   <div class="s22-grid"></div>
-  <div class="s22-num">اسلاید ۲۲</div>
 
   <main class="s22-main" id="s22-main">
     <section class="s22-left" id="s22-left">
-      <span class="s22-kicker">پایان ارائه</span>
+      <span class="s22-kicker">۲۳ / پایان ارائه</span>
 
       <h1 class="s22-title">
         سپاسگزارم

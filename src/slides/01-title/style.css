@@ -128,3 +128,17 @@
 .ts-rl-card {
   will-change: transform, opacity;
 }
+
+.s1-num {
+  position: absolute;
+  top: 30px;
+  left: 48px;
+  z-index: 80;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255,253,249,.72);
+  border: 1px solid rgba(216,202,189,.86);
+  color: #C9A27E;
+  font-size: 13px;
+  font-weight: 950;
+}
