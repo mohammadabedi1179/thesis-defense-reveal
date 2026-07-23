@@ -141,7 +141,7 @@ let blocked  = false;
 // How long to sit in POV mode after the checkpoint number reveal before
 // automatically continuing to the next slide (presenter can still click/Space
 // to skip ahead sooner — see handleAdvance()).
-const POV_AUTO_ADVANCE_MS = 2200;
+const POV_AUTO_ADVANCE_MS = 0;
 let povAutoAdvanceTimer = null;
 
 // Preload the cinematic scene while slide 1 is visible.
@@ -573,23 +573,26 @@ async function handleAdvance() {
     } else if (h === 3) {
       goToHtmlSlide(4);
 
-    } else if (h === 4) {
+    } else if (h===4){
+    goToHtmlSlide(5);
+    
+    } else if (h === 5) {
       // Slide 5 → cinematic → Slide 6 (RL background)
       runCinematicTransition3();
 
-    } else if (h === 6) {
+    } else if (h === 7) {
       // Slide 7 → cinematic → Slide 8 (simulation & training)
       runCinematicTransition4();
 
-    } else if (h === 10) {
+    } else if (h === 11) {
       // Slide 11 (safety-shield) → cinematic → Slide 12 (training procedure)
       runCinematicTransition5();
 
-    } else if (h === 13) {
+    } else if (h === 14) {
       // Slide 14 (evaluation comparison) → cinematic → Slide 15 (practical implementation)
       runCinematicTransition6();
 
-    } else if (h === 18) {
+    } else if (h === 19) {
       // Slide 19 (real results validation) → cinematic → Slide 20 (limitations/lessons)
       runCinematicTransition7();
 

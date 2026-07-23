@@ -509,7 +509,7 @@ export const html = /* html */`
     <div class="obj-outcome"><span>●</span>روان</div>
     <div class="obj-outcome"><span>●</span>قابل‌اجرا</div>
   </div>
-
+  <div class="obj-click-hint">click to reveal</div>
 </div>
 `;
 
