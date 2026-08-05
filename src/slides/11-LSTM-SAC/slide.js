@@ -19,7 +19,7 @@ export const html = /* html */`
     <iframe
       id="lstm-sac-frame"
       class="html-frame"
-      src="/html/lstm-sac-architecture.html"
+      src="${import.meta.env.BASE_URL}html/lstm-sac-architecture.html"
       title="LSTM-SAC Architecture"
       scrolling="no"
     ></iframe>

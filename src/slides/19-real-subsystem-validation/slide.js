@@ -263,19 +263,19 @@ export const html = /* html */`
   <main class="s18-main" id="s18-main">
     <section class="s18-stage">
       <div class="s18-chart active" data-chart="0">
-        <img src="/images/depth_accuracy_thesis_style.png">
+        <img src="${import.meta.env.BASE_URL}images/depth_accuracy_thesis_style.png">
       </div>
       <div class="s18-chart" data-chart="1">
-        <img src="/images/sim_goal_error_vs_true_depth.png">
+        <img src="${import.meta.env.BASE_URL}images/sim_goal_error_vs_true_depth.png">
       </div>
       <div class="s18-chart" data-chart="2">
-        <img src="/images/sim_goal_bearing_analysis.png">
+        <img src="${import.meta.env.BASE_URL}images/sim_goal_bearing_analysis.png">
       </div>
       <div class="s18-chart" data-chart="3">
-        <img src="/images/desk_quat_test_yaw_comparison.png">
+        <img src="${import.meta.env.BASE_URL}images/desk_quat_test_yaw_comparison.png">
       </div>
       <div class="s18-chart" data-chart="4">
-        <img src="/images/motor_response_summary_slide.png">
+        <img src="${import.meta.env.BASE_URL}images/motor_response_summary_slide.png">
       </div>
     </section>
 

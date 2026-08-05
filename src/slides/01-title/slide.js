@@ -53,7 +53,7 @@ export const html = /* html */`
 
   <!-- ── RIGHT ZONE: text (RTL) ── -->
   <div class="ts-top title-anim" dir="rtl">
-    <img class="ts-logo" src="/images/logo.png" alt="لوگو دانشگاه تهران" />
+    <img class="ts-logo" src="${import.meta.env.BASE_URL}images/logo.png" alt="لوگو دانشگاه تهران" />
     <div class="ts-meta">
       <span>دانشگاه تهران</span>
       <span class="ts-dot"></span>

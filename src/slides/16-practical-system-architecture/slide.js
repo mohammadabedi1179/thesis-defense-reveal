@@ -363,7 +363,7 @@ export const html = /* html */`
       <iframe
         id="s15-diagram-frame"
         class="s15-diagram-frame"
-        src="/html/sensor-control-system-diagram.html"
+        src="${import.meta.env.BASE_URL}html/sensor-control-system-diagram.html"
         title="معماری سیستم حسگری و کنترلی اسکوتر خودران"
       ></iframe>
       <div class="s15-frame-badge">

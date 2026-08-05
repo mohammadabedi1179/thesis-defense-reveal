@@ -537,7 +537,7 @@ export const html = /* html */`
     </div>
 
     <iframe
-      src="/html/acquisition-pipeline-diagram.html"
+      src="${import.meta.env.BASE_URL}html/acquisition-pipeline-diagram.html"
       title="نمودار دریافت تصویر استریو"
     ></iframe>
   </div>
@@ -564,7 +564,7 @@ export const html = /* html */`
     </div>
 
     <iframe
-      src="/html/yuv-pipeline-diagram.html"
+      src="${import.meta.env.BASE_URL}html/yuv-pipeline-diagram.html"
       title="نمودار استخراج صفحه Y"
     ></iframe>
   </div>
@@ -591,7 +591,7 @@ export const html = /* html */`
     </div>
 
     <iframe
-      src="/html/stereo-vision-pipeline-diagram.html"
+      src="${import.meta.env.BASE_URL}html/stereo-vision-pipeline-diagram.html"
       title="نمودار پردازش تصویر استریو"
     ></iframe>
   </div>
@@ -618,7 +618,7 @@ export const html = /* html */`
     </div>
 
     <iframe
-      src="/html/point-cloud-pipeline-diagram.html"
+      src="${import.meta.env.BASE_URL}html/point-cloud-pipeline-diagram.html"
       title="نمودار عمق و ابرنقاط"
     ></iframe>
   </div>
@@ -645,7 +645,7 @@ export const html = /* html */`
     </div>
 
     <iframe
-      src="/html/ultrasonic-processing-pipeline-diagram.html"
+      src="${import.meta.env.BASE_URL}html/ultrasonic-processing-pipeline-diagram.html"
       title="نمودار پردازش حسگرهای فراصوت"
     ></iframe>
   </div>
@@ -672,7 +672,7 @@ export const html = /* html */`
     </div>
 
     <iframe
-      src="/html/imu-encoder-odometry-pipeline-diagram.html"
+      src="${import.meta.env.BASE_URL}html/imu-encoder-odometry-pipeline-diagram.html"
       title="نمودار اودومتری مبتنی بر IMU و انکودر"
     ></iframe>
   </div>

@@ -318,7 +318,7 @@ export const html = /* html */`
       <iframe
         id="s19-dashboard-frame"
         class="s19-dashboard-frame"
-        src="/html/interactive_real_world_validation.html"
+        src="${import.meta.env.BASE_URL}html/interactive_real_world_validation.html"
         title="داشبورد تعاملی نتایج آزمون واقعی"
       ></iframe>
 

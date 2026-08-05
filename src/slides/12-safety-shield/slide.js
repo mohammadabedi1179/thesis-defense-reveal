@@ -96,7 +96,7 @@ export const html = /* html */`
       <iframe
         id="shield-frame"
         class="shield-frame"
-        src="/html/ultrasonic-safety-shield.html"
+        src="${import.meta.env.BASE_URL}html/ultrasonic-safety-shield.html"
         title="Ultrasonic Safety Shield"
         scrolling="no"
       ></iframe>

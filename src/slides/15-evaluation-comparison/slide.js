@@ -23,7 +23,7 @@ export const html = /* html */`
       <a
         class="s14-open-tab"
         id="s14-open-tab"
-        href="/html/stage9_final_comparison_interactive_fa.html"
+        href="${import.meta.env.BASE_URL}html/stage9_final_comparison_interactive_fa.html"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -44,7 +44,7 @@ export const html = /* html */`
     <iframe
       id="s14-frame"
       class="s14-frame"
-      src="/html/stage9_final_comparison_interactive_fa.html"
+      src="${import.meta.env.BASE_URL}html/stage9_final_comparison_interactive_fa.html"
       title="مقایسه نهایی مرحله نهم"
     ></iframe>
 

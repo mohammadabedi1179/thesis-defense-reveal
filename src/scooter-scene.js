@@ -9,7 +9,7 @@ import gsap from 'gsap';
 // ─────────────────────────────────────────────────────────────────────────────
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath('/draco/');
+dracoLoader.setDecoderPath(`${import.meta.env.BASE_URL}draco/`);
 gltfLoader.setDRACOLoader(dracoLoader);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ export function initScooterScene() {
   const modelGroup = new THREE.Group();
   scene.add(modelGroup);
 
-  gltfLoader.load('/models/Scooter_final.glb',
+  gltfLoader.load(`${import.meta.env.BASE_URL}models/Scooter_final.glb`,
     gltf => {
       const model = gltf.scene;
       const box   = new THREE.Box3().setFromObject(model);
@@ -2691,7 +2691,7 @@ export async function playCinematic7({ onPOVReady } = {}) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function _loadScooter(done) {
-  gltfLoader.load('/models/Scooter_final.glb',
+  gltfLoader.load(`${import.meta.env.BASE_URL}models/Scooter_final.glb`,
     gltf => {
       cScooterGroup = new THREE.Group();
       const model = gltf.scene;
@@ -2767,7 +2767,7 @@ function _loadHumans(done) {
     [38, 0,  1],   // path z≈-1 → human 2 above
   ];
 
-  gltfLoader.load('/models/human.glb',
+  gltfLoader.load(`${import.meta.env.BASE_URL}models/human.glb`,
     gltf => {
       positions.forEach((pos, i) => {
         const clone = gltf.scene.clone(true);

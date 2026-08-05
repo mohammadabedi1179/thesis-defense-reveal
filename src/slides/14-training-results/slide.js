@@ -5,25 +5,25 @@ const METRICS = {
     eyebrow: 'Reward',
     title: 'یادگیری هدفمند',
     result: 'پاداش بهتر شد و رفتار حرکت به سمت هدف شکل گرفت.',
-    student: '/html/17_reward_quantile_band_interactive_student.html'
+    student: `${import.meta.env.BASE_URL}html/17_reward_quantile_band_interactive_student.html`
   },
   stagewise: {
     eyebrow: 'Curriculum',
     title: 'پایداری مرحله‌ای',
     result: 'افزایش تدریجی دشواری باعث فروپاشی آموزش نشد.',
-    student: '/html/18_stagewise_distribution_summary_interactive_student.html'
+    student: `${import.meta.env.BASE_URL}html/18_stagewise_distribution_summary_interactive_student.html`
   },
   losses: {
     eyebrow: 'Loss',
     title: 'پایداری به‌روزرسانی',
     result: 'روند زیان کنشگر و منتقد، آموزش را قابل ردیابی کرد.',
-    student: '/html/05_losses_interactive_student.html'
+    student: `${import.meta.env.BASE_URL}html/05_losses_interactive_student.html`
   },
   shield: {
     eyebrow: 'Shield',
     title: 'ردیابی شدت خطر',
     result: 'سطوح سپر، مواجهه عامل با نواحی خطر را نشان دادند.',
-    student: '/html/28_shield_severity_evolution_interactive_student.html'
+    student: `${import.meta.env.BASE_URL}html/28_shield_severity_evolution_interactive_student.html`
   }
 };
 
